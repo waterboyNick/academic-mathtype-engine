@@ -1,0 +1,5 @@
+include README.md README.zh-CN.md THIRD_PARTY_NOTICES.md LICENSE_STATUS.md CHANGELOG.md
+include engine.py cli.py __init__.py __main__.py
+include assets/native_shell.bin assets/object.xml
+exclude test_engine.py test_frozen.py test_document.py
+prune regression_assets
