@@ -1,0 +1,4 @@
+[
+  {"id":"eq1","label":"Quadratic fraction","latex":"\\frac{x_i^2+1}{y_0}"},
+  {"id":"eq2","label":"Inline variable","latex":"x+1","inline":true}
+]
