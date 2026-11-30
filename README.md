@@ -1,0 +1,1 @@
+# academic-mathtype-engine
