@@ -1,0 +1,10 @@
+{
+  "engine.py": "03c782800d32d67f9c25eee520b47c01049db1b8fd98bd821385457a2c5abcb7",
+  "test_engine.py": "56153eabacb58a96a6c86c71d4883d0543a6b33132d8e2785c5db8851edc5636",
+  "cases.json": "305f16a6967ddd97e120933ace14b47ba57843cd42861d1ba98dd7156b5bbe6b",
+  "regression.json": "e9c8775a1200945b18f0104ba14fb4ac002e26a3e889f146c33891b9f74707ce",
+  "assets/native_shell.bin": "88cee3a813d9c2d9d6cd5723be8bab1260ded13dcd685391c45a2c7987ee50ae",
+  "assets/object.xml": "2afcd319fd67998793a2fe6820572b0fd96febb8da1ce22e13d508e53cce82cd",
+  "regression_assets/MathType_7_V11_Benchmark_100.docx": "634cd0e028fbd959373f944b8210501f20da76bb96945d176b1879b316c23f5f",
+  "regression_assets/v11_payloads.json": "b76a7eafe89f3ef6ed4cbe820ec592dd82174a2f347eb97b0b1d74a85e57097a"
+}

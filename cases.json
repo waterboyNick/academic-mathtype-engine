@@ -1,0 +1,15 @@
+[
+ {"id":"A","label":"Indefinite integral — regression control","latex":"\\int x\\,dx"},
+ {"id":"B","label":"Polynomial with scripts — regression control","latex":"y=a_0+a_1x+a_2x^2"},
+ {"id":"C","label":"Wide hat and overline — original V8 failed combination","latex":"\\widehat{xy}+\\overline{ab}"},
+ {"id":"D","label":"Second-order differential equation","latex":"\\ddot{x}+2\\zeta\\omega\\dot{x}+\\omega^2 x=0"},
+ {"id":"E","label":"Constrained objective and summation","latex":"\\min_{x\\in\\Omega}\\sum_{i=1}^{n}c_i x_i"},
+ {"id":"F","label":"Summation inside a nested fraction","latex":"\\frac{\\sum_{i=1}^{n}x_i^2}{1+\\sqrt{y_0}}"},
+ {"id":"G","label":"Indexed 3 by 3 matrix","latex":"\\begin{bmatrix}a_{11}&a_{12}&a_{13}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{bmatrix}"},
+ {"id":"H","label":"Piecewise function — regression control","latex":"f(x)=\\begin{cases}x,&x\\geq0\\\\-x,&x<0\\end{cases}"},
+ {"id":"I","label":"KL divergence with upright operator labels","latex":"D_{\\mathrm{KL}}=\\sum_{i=1}^{n}p_i\\ln\\left(\\frac{p_i}{q_i}\\right)"},
+ {"id":"J","label":"Vector inner product with transpose and root","latex":"\\frac{\\mathbf{q}^{\\mathrm{T}}\\mathbf{k}}{\\sqrt{d}}"},
+ {"id":"K","label":"Double summation and norm penalty","latex":"\\sum_{i=1}^{n}\\sum_{j=1}^{m}c_{ij}x_{ij}+\\lambda\\left\\|\\mathbf{x}\\right\\|^2"},
+ {"id":"L","label":"4 by 4 matrix with scripts — expanded OLE storage","latex":"\\begin{bmatrix}a_{11}^2&a_{12}^2&a_{13}^2&a_{14}^2\\\\a_{21}^2&a_{22}^2&a_{23}^2&a_{24}^2\\\\a_{31}^2&a_{32}^2&a_{33}^2&a_{34}^2\\\\a_{41}^2&a_{42}^2&a_{43}^2&a_{44}^2\\end{bmatrix}"},
+ {"id":"M","label":"Same integral as A — inline and stability control","latex":"\\int x\\,dx","inline":true}
+]
