@@ -14,6 +14,15 @@ class FormulaTests(unittest.TestCase):
             with self.subTest(version=row["version"], case=row["case"]):
                 self.assertEqual(compile_latex(row["latex"]).hex(), row["body_hex"])
 
+    def test_math_symbol_and_legacy_glyph_agree(self):
+        for command, literal, record in (
+                (r"\phi", "ϕ", "020484d5036a"), (r"\varphi", "φ", "020484c60366"),
+                (r"\cdot", "⋅", "020486c522d7"), (r"\parallel", "∥", "0200862522"),
+                (r"\|", "‖", "0200861620")):
+            with self.subTest(command=command):
+                self.assertEqual(compile_latex(command), bytes.fromhex(record))
+                self.assertEqual(compile_latex(command), compile_latex(literal))
+
     def test_input_bounds(self):
         for source in ["{" * 100 + "a" + "}" * 100, "x" * 701, " " * 17000, "x\0y"]:
             with self.subTest(source=source[:15]), self.assertRaises(UnsupportedFormula):

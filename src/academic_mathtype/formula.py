@@ -10,13 +10,13 @@ GREEK_NAMES = (
 ).split()
 COMMAND_SYMBOL = {name: chr(name2codepoint[name]) for name in GREEK_NAMES}
 COMMAND_SYMBOL.update({
-    "vartheta": "ϑ", "varphi": "ϕ", "varsigma": "ς", "varpi": "ϖ",
+    "vartheta": "ϑ", "phi": "ϕ", "varphi": "φ", "varsigma": "ς", "varpi": "ϖ",
     "pm": "±", "times": "×", "div": "÷", "le": "≤", "leq": "≤", "ge": "≥",
     "geq": "≥", "ne": "≠", "neq": "≠", "approx": "≈", "in": "∈", "notin": "∉",
     "partial": "∂", "nabla": "∇", "infty": "∞", "to": "→", "rightarrow": "→",
     "leftarrow": "←", "leftrightarrow": "↔", "cup": "∪", "cap": "∩", "subset": "⊂",
-    "subseteq": "⊆", "cdot": "·", "parallel": "∥", "forall": "∀", "exists": "∃",
-    "{": "{", "}": "}", "|": "∥",
+    "subseteq": "⊆", "cdot": "⋅", "parallel": "∥", "forall": "∀", "exists": "∃",
+    "{": "{", "}": "}", "|": "‖",
 })
 FUNCTIONS = frozenset("arg cos cot csc det dim exp gcd ln log max min mod sec sin tan".split())
 SPACING = frozenset([",", ";", "!", " ", "enspace", "quad", "qquad"])

@@ -25,12 +25,13 @@ class Size(IntEnum):
     SYMBOL = 13
 
 
-# Unicode characters and their 8-bit glyph positions in the Symbol typeface.
+# Unicode characters and their optional 8-bit Adobe Symbol glyph positions.
+# None uses the MTCode alone when the typeface has no matching legacy byte.
 GLYPHS = {
     "−": 45, "±": 177, "×": 180, "÷": 184, "≤": 163, "≥": 179, "≠": 185,
     "≈": 187, "∈": 206, "∉": 207, "∂": 182, "∇": 209, "∞": 165,
     "→": 174, "←": 172, "↔": 171, "∑": 229, "∏": 213, "∫": 242,
-    "∪": 200, "∩": 199, "⊂": 204, "⊆": 205, "·": 215, "∥": 189,
+    "∪": 200, "∩": 199, "⊂": 204, "⊆": 205, "⋅": 215, "·": None, "∥": None, "‖": None,
     "∀": 34, "∃": 36, **{c: ord(c) for c in "+=<>"}
 }
 GREEK_GLYPHS = dict(zip("ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", "ABGDEZHQIKLMNXOPRSTUFCYW"))

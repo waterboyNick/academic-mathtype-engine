@@ -27,7 +27,7 @@ _MAX_CASES = 1000
 _GLYPH_TEX = {symbol: "\\" + command + " " for command, symbol in COMMAND_SYMBOL.items()
               if not symbol.isascii() and command.isalpha()}
 _GLYPH_TEX.update({"−": "-", "∑": r"\sum ", "∏": r"\prod ", "∫": r"\int ",
-                   "ο": "o", "∥": r"\parallel "})
+                   "ο": "o", "∥": r"\parallel ", "‖": r"\|", "·": r"\cdot "})
 _GLYPH_TEX.update({a: r"\mathrm{" + b + "}" for a, b in zip("ΑΒΕΖΗΙΚΜΝΟΡΤΧ", "ABEZHIKMNOPTX")})
 
 
