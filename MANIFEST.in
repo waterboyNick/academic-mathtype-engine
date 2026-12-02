@@ -1,5 +1,6 @@
 # Start with an empty sdist inventory, including on a setuptools-scm checkout.
 global-exclude *
+include LICENSE
 include README.md README.zh-CN.md LICENSE_STATUS.md THIRD_PARTY_NOTICES.md CHANGELOG.md
 include pyproject.toml MANIFEST.in
 include src/academic_mathtype/__init__.py src/academic_mathtype/__main__.py

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — owner review
+## 1.0.0
 
 - Ship the independent generator with build, validate and doctor. Keep sample-derived settings outside the release.
 - Bind the maintainer’s Windows Word report to the delivered document and compare all its OPC parts with the candidate output.

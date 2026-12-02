@@ -1,5 +1,5 @@
-# License scope for the 1.0.0 distribution
+# Distribution license and scope
 
-The owner is reviewing Apache-2.0 for the ten Python modules in the source distribution and its project-authored packaging and documentation. The technical review found no specific upstream program text requiring a separate license for this payload. The scope is the exact source inventory recorded for the release. The public candidate branch makes no license grant pending the owner's decision. A future approval covers only the identified files.
+The Apache License, Version 2.0 in LICENSE applies to the project-authored source, packaging files and documentation identified in the approved 1.0.0 source inventory. THIRD_PARTY_NOTICES.md describes separately installed components and mapping references. Their respective terms continue to apply. The release grants no rights in vendor trademarks, software or fonts.
 
-The frozen root engine, extracted shell and object XML, historical Word documents, and the optional local settings feature are outside that inventory. Existing copies in repository history have their own status. Word and MathType are third-party products. This independent project describes use with their file formats. [Audit](LICENSE_AUDIT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The historical root engine, extracted templates, historical benchmark and user data are outside the inventory and outside this license designation. The release ledger and source/asset review describe the exact scope. The owner authorized publication of version 1.0.0 on PyPI on 2026-12-02.

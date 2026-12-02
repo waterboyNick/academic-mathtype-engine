@@ -2,7 +2,7 @@
 
 ## Codex
 
-Copy the entire .agents/skills/academic-mathtype directory into the target repository's .agents/skills directory or into ~/.agents/skills for user-wide use. Open a new Codex session. Install the engine from the reviewed repository checkout or a locally built wheel and ask Codex to use the academic-mathtype skill.
+Copy the entire .agents/skills/academic-mathtype directory into the target repository's .agents/skills directory or into ~/.agents/skills for user-wide use. Open a new Codex session. Install the engine with `python -m pip install academic-mathtype-engine==1.0.0` and ask Codex to use the academic-mathtype skill.
 
 ## ChatGPT
 

@@ -2,16 +2,28 @@
 
 Generate a Word equation collection from LaTeX on Linux, macOS or Windows. Each equation has its own embedded `Equation.DSMT4` OLE object and associated PNG preview. The independent backend constructs both parts locally. Word and MathType are required on the editing workstation only.
 
-**Version 1.0.0 is under owner review for publication.** The maintainer checked the delivered 105-equation document in Windows Word and reported that it worked. For the same inputs, the release writer reproduces all 227 document parts byte for byte. The exact desktop builds and per-equation editing observations were not reported. [中文](README.zh-CN.md) · [Verification](VALIDATION_REPORT.md) · [Licensing](LICENSE_STATUS.md)
+**Version 1.0.0.** The maintainer checked the delivered 105-equation document in Windows Word and reported that it worked. For the same inputs, the release writer reproduces all 227 document parts byte for byte. The exact desktop builds and per-equation editing observations were not reported. [中文](README.zh-CN.md) · [Verification](VALIDATION_REPORT.md) · [Licensing](LICENSE_STATUS.md)
 
 ## Install and generate
 
-Use Python 3.10 or newer. From this branch in an authorized local checkout, install into a virtual environment. An owner-approved PyPI release would use the distribution name `academic-mathtype-engine`.
+Use Python 3.10 or newer. Install from PyPI in your virtual environment.
 
 ```sh
-python -m pip install .
+python -m pip install academic-mathtype-engine==1.0.0
 academic-mathtype doctor
-academic-mathtype build examples/quickstart.json demo.docx
+```
+
+For a CLI example, save this UTF-8 array as `input.json`.
+
+```json
+[
+  {"id":"eq1","label":"Quadratic fraction","latex":"\\frac{x_i^2+1}{y_0}"},
+  {"id":"eq2","label":"Inline variable","latex":"x+1","inline":true}
+]
+```
+
+```sh
+academic-mathtype build input.json demo.docx
 academic-mathtype validate demo.docx --expected 2
 ```
 

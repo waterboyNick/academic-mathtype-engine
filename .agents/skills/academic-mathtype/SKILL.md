@@ -3,7 +3,7 @@ name: academic-mathtype
 description: Build and check Word equation collections with embedded MathType-compatible objects from supported LaTeX.
 ---
 
-Use the approved local installation of academic-mathtype-engine. Check `academic-mathtype --version` and `academic-mathtype doctor`. Version 1.0.0 uses the independent writer. For a local wheel, install it in the authorized Python environment.
+In a Python 3.10+ environment, install the release with `python -m pip install academic-mathtype-engine==1.0.0`. Check `academic-mathtype --version` and run `academic-mathtype doctor` before building the document.
 
 Preserve each formula's exact LaTeX, stable ID, label and inline/display placement. Save a UTF-8 JSON array following examples/quickstart.json. Run `academic-mathtype build input.json equations.docx` followed by `academic-mathtype validate equations.docx --expected N` with the exact count. For repeated work in Python, use `build_docx` and `validate_docx` from `academic_mathtype`.
 

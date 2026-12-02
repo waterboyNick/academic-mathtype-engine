@@ -2,16 +2,28 @@
 
 在 Linux、macOS 或 Windows 上将 LaTeX 公式集合写入 Word。每条公式都含有一个 `Equation.DSMT4` 嵌入对象和与之关联的 PNG 预览。生成端使用 Python，编辑端需要兼容并已激活的桌面版 Word 和 MathType。
 
-**1.0.0 正在等待所有者批准发行。** 作者已在 Windows Word 检查上轮交付的 105 式文档，反馈“我已经完成检查了，Word 没问题。”相同输入下，本版生成的 227 个文档部件与该文件逐字节一致。具体桌面版本及逐式编辑结果未单独报告。[English](README.md) · [验证报告](VALIDATION_REPORT.md) · [授权状态](LICENSE_STATUS.md)
+**版本 1.0.0。** 作者已在 Windows Word 检查上轮交付的 105 式文档，反馈“我已经完成检查了，Word 没问题。”相同输入下，本版生成的 227 个文档部件与该文件逐字节一致。具体桌面版本及逐式编辑结果未单独报告。[English](README.md) · [验证报告](VALIDATION_REPORT.md) · [授权状态](LICENSE_STATUS.md)
 
 ## 安装与使用
 
-使用 Python 3.10 或更高版本。在获准使用的本地分支检出目录中创建虚拟环境，执行以下命令。项目拟采用的 PyPI 分发名称为 `academic-mathtype-engine`。
+使用 Python 3.10 或更高版本，在虚拟环境中从 PyPI 安装。
 
 ```sh
-python -m pip install .
+python -m pip install academic-mathtype-engine==1.0.0
 academic-mathtype doctor
-academic-mathtype build examples/quickstart.json demo.docx
+```
+
+使用 CLI 时，可将下面的 UTF-8 数组保存为 `input.json`。
+
+```json
+[
+  {"id":"eq1","label":"Quadratic fraction","latex":"\\frac{x_i^2+1}{y_0}"},
+  {"id":"eq2","label":"Inline variable","latex":"x+1","inline":true}
+]
+```
+
+```sh
+academic-mathtype build input.json demo.docx
 academic-mathtype validate demo.docx --expected 2
 ```
 
