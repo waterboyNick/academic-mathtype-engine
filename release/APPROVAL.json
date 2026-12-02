@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED",
+  "project": "academic-mathtype-engine",
+  "version": "1.0.0rc1",
+  "license_expression": null,
+  "reviewer": null,
+  "reviewed_on": null,
+  "rights": {
+    "original_code": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Confirm rightsholder(s) and selected license."
+    },
+    "docx_equation": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Identify actual upstream revision, license then, copied expression and required notices."
+    },
+    "latextomathtype": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Identify actual revision and distinguish protocol facts from protected expression; obtain permission or replace any uncleared expression."
+    },
+    "native_shell": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Clarify rights for extracted OLE container, metadata and MTEF preferences."
+    },
+    "object_xml": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Clarify scope for extracted Word object template."
+    },
+    "dependencies": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Confirm dependency notices and that no third-party runtime files are bundled."
+    },
+    "distribution": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Review package name, trademark wording, approved license scope and exact files to distribute."
+    }
+  },
+  "approved_files": {}
+}
