@@ -1,18 +1,29 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-mathtype-engine"
-version = "1.0.0rc1"
-description = "Convert a supported LaTeX subset into editable MathType-compatible Word equation objects"
+version = "1.0.0.dev1"
+description = "Generate embedded MathType-compatible equation objects in Word documents from LaTeX"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["python-docx==1.2.0", "lxml==6.1.1", "Pillow==12.3.0", "matplotlib==3.10.8"]
-classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering", "Operating System :: OS Independent"]
+dependencies = [
+    "python-docx>=1.2,<2",
+    "lxml>=6.1.1,<7",
+    "Pillow>=12.3,<13",
+    "matplotlib>=3.10.8,<4",
+]
+# An SPDX license expression and LICENSE require a documented owner decision.
+license-files = ["LICENSE_STATUS.md", "THIRD_PARTY_NOTICES.md"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering", "Operating System :: OS Independent"]
+
+[project.optional-dependencies]
+test = ["olefile>=0.47,<1", "tomli>=2; python_version < '3.11'"]
 
 [project.urls]
 Repository = "https://github.com/waterboyNick/academic-mathtype-engine"
+Documentation = "https://github.com/waterboyNick/academic-mathtype-engine#readme"
 Issues = "https://github.com/waterboyNick/academic-mathtype-engine/issues"
 
 [project.scripts]
@@ -20,8 +31,5 @@ academic-mathtype = "academic_mathtype.cli:main"
 
 [tool.setuptools]
 packages = ["academic_mathtype"]
-package-dir = {academic_mathtype = "."}
+package-dir = {"" = "src"}
 include-package-data = false
-
-[tool.setuptools.package-data]
-academic_mathtype = ["assets/native_shell.bin", "assets/object.xml"]

@@ -1,0 +1,1027 @@
+[
+  {
+    "id": "IND-001",
+    "label": "Sensor response",
+    "family": "algebra",
+    "status": "supported",
+    "inline": true,
+    "latex": "v=gu+b",
+    "inspect": "The gain multiplies u and the offset is added once."
+  },
+  {
+    "id": "IND-002",
+    "label": "Distance residual",
+    "family": "algebra",
+    "status": "supported",
+    "inline": false,
+    "latex": "r_i=d_i-ct_i",
+    "inspect": "Both measurements carry index i; c multiplies the second."
+  },
+  {
+    "id": "IND-003",
+    "label": "Kinetic energy",
+    "family": "algebra",
+    "status": "supported",
+    "inline": false,
+    "latex": "K=\\frac{1}{2}mv^2",
+    "inspect": "Only v is squared; the factor one half precedes m."
+  },
+  {
+    "id": "IND-004",
+    "label": "Normalized displacement",
+    "family": "algebra",
+    "status": "supported",
+    "inline": true,
+    "latex": "z=\\frac{x-\\mu}{\\sigma}",
+    "inspect": "The centering subtraction occupies the whole numerator."
+  },
+  {
+    "id": "IND-005",
+    "label": "Polynomial calibration",
+    "family": "algebra",
+    "status": "supported",
+    "inline": false,
+    "latex": "p(t)=a_0+a_1t+a_2t^2",
+    "inspect": "The three a coefficients have indices 0, 1 and 2."
+  },
+  {
+    "id": "IND-006",
+    "label": "Confidence interval",
+    "family": "algebra",
+    "status": "supported",
+    "inline": false,
+    "latex": "m\\pm 2s",
+    "inspect": "One plus-or-minus sign separates m and twice s."
+  },
+  {
+    "id": "IND-007",
+    "label": "Mass balance",
+    "family": "algebra",
+    "status": "supported",
+    "inline": true,
+    "latex": "m_{in}-m_{out}=\\Delta m",
+    "inspect": "Check the two multi-letter subscripts and the capital delta."
+  },
+  {
+    "id": "IND-008",
+    "label": "Relative error",
+    "family": "algebra",
+    "status": "supported",
+    "inline": false,
+    "latex": "e=\\frac{a-b}{b}",
+    "inspect": "The denominator holds b alone."
+  },
+  {
+    "id": "IND-009",
+    "label": "Phase lag",
+    "family": "greek-symbols",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\varphi=\\omega t+\\theta",
+    "inspect": "The phi variant and theta are distinct; omega multiplies time."
+  },
+  {
+    "id": "IND-010",
+    "label": "Eigenvalue gap",
+    "family": "greek-symbols",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\delta_k=\\lambda_k-\\lambda_{k+1}",
+    "inspect": "The last lambda has the entire k+1 in its subscript."
+  },
+  {
+    "id": "IND-011",
+    "label": "Frequency shift",
+    "family": "greek-symbols",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\Delta\\nu\\approx\\gamma B",
+    "inspect": "Capital delta precedes lower-case nu; the relation is approximate."
+  },
+  {
+    "id": "IND-012",
+    "label": "Flux density",
+    "family": "greek-symbols",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\Phi=\\alpha\\cdot\\beta",
+    "inspect": "The capital phi is followed by a scalar product."
+  },
+  {
+    "id": "IND-013",
+    "label": "Polar angle",
+    "family": "greek-symbols",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\vartheta+\\theta=\\pi",
+    "inspect": "The two theta forms and the lower-case pi remain distinguishable."
+  },
+  {
+    "id": "IND-014",
+    "label": "Transition weight",
+    "family": "scripts",
+    "status": "boundary",
+    "inline": false,
+    "latex": "w_{ij}^{(t+1)}",
+    "inspect": "Parenthesized t+1 is above the same base as the lower ij."
+  },
+  {
+    "id": "IND-015",
+    "label": "Coordinate variance",
+    "family": "scripts",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\sigma_{x_i}^2",
+    "inspect": "The i is a subscript of x inside the lower slot of sigma."
+  },
+  {
+    "id": "IND-016",
+    "label": "Recursive state",
+    "family": "scripts",
+    "status": "supported",
+    "inline": true,
+    "latex": "x_{k+1}^{n}=x_k^n+u_k",
+    "inspect": "Three lower indices and both upper n symbols are legible."
+  },
+  {
+    "id": "IND-017",
+    "label": "Tensor contraction",
+    "family": "scripts",
+    "status": "supported",
+    "inline": false,
+    "latex": "T_{ij}^{k}v^{j}",
+    "inspect": "The upper j belongs to v and the upper k belongs to T."
+  },
+  {
+    "id": "IND-018",
+    "label": "Exponent tower",
+    "family": "scripts",
+    "status": "boundary",
+    "inline": false,
+    "latex": "a^{b^{c}}",
+    "inspect": "c sits above b inside the exponent of a."
+  },
+  {
+    "id": "IND-019",
+    "label": "Nodal temperature",
+    "family": "scripts",
+    "status": "supported",
+    "inline": true,
+    "latex": "T_{i,j}^{n+1}-T_{i,j}^{n}",
+    "inspect": "Both lower slots contain i,j; only the first power contains +1."
+  },
+  {
+    "id": "IND-020",
+    "label": "Harmonic mean",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": false,
+    "latex": "H=\\frac{2}{\\frac{1}{a}+\\frac{1}{b}}",
+    "inspect": "Two separate unit fractions share the outer denominator."
+  },
+  {
+    "id": "IND-021",
+    "label": "Parallel resistors",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": false,
+    "latex": "R=\\frac{R_1R_2}{R_1+R_2}",
+    "inspect": "The sum and product occupy different fraction slots."
+  },
+  {
+    "id": "IND-022",
+    "label": "Rational filter",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": true,
+    "latex": "G(s)=\\frac{bs+1}{as^2+cs+1}",
+    "inspect": "Only the denominator contains a square."
+  },
+  {
+    "id": "IND-023",
+    "label": "Frequency ratio",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": false,
+    "latex": "q=\\sqrt{\\frac{k}{m}}",
+    "inspect": "The radical encloses the full fraction."
+  },
+  {
+    "id": "IND-024",
+    "label": "Distance metric",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": false,
+    "latex": "d=\\sqrt{(x-u)^2+(y-v)^2}",
+    "inspect": "Both squared differences lie under one radical."
+  },
+  {
+    "id": "IND-025",
+    "label": "Noise floor",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": true,
+    "latex": "n=\\sqrt{a+\\sqrt{b+c}}",
+    "inspect": "The inner radical covers the sum b+c."
+  },
+  {
+    "id": "IND-026",
+    "label": "Log odds",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": false,
+    "latex": "L=\\ln\\left(\\frac{p}{1-p}\\right)",
+    "inspect": "A full-height pair of parentheses encloses the odds."
+  },
+  {
+    "id": "IND-027",
+    "label": "Regularized ratio",
+    "family": "fractions-roots",
+    "status": "supported",
+    "inline": false,
+    "latex": "s=\\frac{u}{\\sqrt{v^2+\\epsilon}}",
+    "inspect": "Epsilon is under the radical in the denominator."
+  },
+  {
+    "id": "IND-028",
+    "label": "Planar vector",
+    "family": "vectors-matrices",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\mathbf{p}=\\begin{pmatrix}x\\\\y\\end{pmatrix}",
+    "inspect": "A two-row column vector is enclosed in parentheses."
+  },
+  {
+    "id": "IND-029",
+    "label": "Anisotropic scaling",
+    "family": "vectors-matrices",
+    "status": "supported",
+    "inline": false,
+    "latex": "D=\\begin{bmatrix}s_x&0\\\\0&s_y\\end{bmatrix}",
+    "inspect": "Nonzero scale factors occupy diagonal cells."
+  },
+  {
+    "id": "IND-030",
+    "label": "Shear transform",
+    "family": "vectors-matrices",
+    "status": "supported",
+    "inline": false,
+    "latex": "S=\\begin{pmatrix}1&k\\\\0&1\\end{pmatrix}",
+    "inspect": "k appears above the diagonal."
+  },
+  {
+    "id": "IND-031",
+    "label": "State evolution",
+    "family": "vectors-matrices",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\mathbf{x}_{k+1}=A\\mathbf{x}_k",
+    "inspect": "Both state symbols use boldface; subscripts are below them."
+  },
+  {
+    "id": "IND-032",
+    "label": "Cross covariance",
+    "family": "vectors-matrices",
+    "status": "supported",
+    "inline": false,
+    "latex": "C=\\begin{bmatrix}a&b&c\\\\d&e&f\\end{bmatrix}",
+    "inspect": "The six letters fill two rows in reading order."
+  },
+  {
+    "id": "IND-033",
+    "label": "Tridiagonal stencil",
+    "family": "vectors-matrices",
+    "status": "boundary",
+    "inline": false,
+    "latex": "L=\\begin{bmatrix}2&-1&0\\\\-1&2&-1\\\\0&-1&2\\end{bmatrix}",
+    "inspect": "Verify three diagonal twos and four negative neighbors."
+  },
+  {
+    "id": "IND-034",
+    "label": "Broadside array",
+    "family": "vectors-matrices",
+    "status": "supported",
+    "inline": true,
+    "latex": "a=\\begin{bmatrix}1&u&u^2&u^3\\end{bmatrix}",
+    "inspect": "Four entries occupy a single bracketed row."
+  },
+  {
+    "id": "IND-035",
+    "label": "Gradient vector",
+    "family": "vectors-matrices",
+    "status": "exploratory",
+    "inline": false,
+    "latex": "g=\\begin{pmatrix}\\frac{\\partial f}{\\partial x}\\\\\\frac{\\partial f}{\\partial y}\\end{pmatrix}",
+    "inspect": "Each row contains a full partial derivative."
+  },
+  {
+    "id": "IND-036",
+    "label": "Area determinant",
+    "family": "determinants-cases",
+    "status": "supported",
+    "inline": false,
+    "latex": "A=\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}",
+    "inspect": "Single vertical bars enclose the square matrix."
+  },
+  {
+    "id": "IND-037",
+    "label": "Jacobian determinant",
+    "family": "determinants-cases",
+    "status": "supported",
+    "inline": true,
+    "latex": "J=\\begin{vmatrix}u_x&u_y\\\\v_x&v_y\\end{vmatrix}",
+    "inspect": "Verify the x and y derivative columns."
+  },
+  {
+    "id": "IND-038",
+    "label": "Unit step",
+    "family": "determinants-cases",
+    "status": "supported",
+    "inline": false,
+    "latex": "H(x)=\\begin{cases}0,&x<0\\\\1,&x\\ge 0\\end{cases}",
+    "inspect": "An opening brace groups two rows with complementary conditions."
+  },
+  {
+    "id": "IND-039",
+    "label": "Clipped slope",
+    "family": "determinants-cases",
+    "status": "supported",
+    "inline": false,
+    "latex": "g(x)=\\begin{cases}-1,&x<0\\\\0,&x=0\\\\1,&x>0\\end{cases}",
+    "inspect": "Three aligned branches have values -1, 0 and 1."
+  },
+  {
+    "id": "IND-040",
+    "label": "Two-regime rate",
+    "family": "determinants-cases",
+    "status": "supported",
+    "inline": true,
+    "latex": "r(t)=\\begin{cases}at,&t<t_c\\\\at_c,&t\\ge t_c\\end{cases}",
+    "inspect": "The critical time has a subscript c in both conditions."
+  },
+  {
+    "id": "IND-041",
+    "label": "Piecewise cost",
+    "family": "determinants-cases",
+    "status": "boundary",
+    "inline": false,
+    "latex": "c(x)=\\begin{cases}x^2,&x\\le 1\\\\2x-1,&x>1\\end{cases}",
+    "inspect": "A square and a linear branch align with the right conditions."
+  },
+  {
+    "id": "IND-042",
+    "label": "Weighted average",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": false,
+    "latex": "m=\\frac{\\sum_{i=1}^{n}w_ix_i}{\\sum_{i=1}^{n}w_i}",
+    "inspect": "Numerator and denominator each have an independently bounded sum."
+  },
+  {
+    "id": "IND-043",
+    "label": "Discrete energy",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": true,
+    "latex": "E=\\sum_{j=0}^{N-1}a_j^2",
+    "inspect": "The final index is N-1, including the minus sign."
+  },
+  {
+    "id": "IND-044",
+    "label": "Factorial product",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": false,
+    "latex": "F=\\prod_{k=2}^{n}k",
+    "inspect": "Limits sit at k=2 and n."
+  },
+  {
+    "id": "IND-045",
+    "label": "Joint likelihood",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": false,
+    "latex": "L=\\prod_{i=1}^{n}p_i^{y_i}",
+    "inspect": "The power on p carries its own lower i."
+  },
+  {
+    "id": "IND-046",
+    "label": "Double sum",
+    "family": "sums-products",
+    "status": "boundary",
+    "inline": true,
+    "latex": "S=\\sum_{i=1}^{m}{\\sum_{j=1}^{n}a_{ij}}",
+    "inspect": "The outer and inner indices govern the correct sum signs."
+  },
+  {
+    "id": "IND-047",
+    "label": "Unbounded series",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": false,
+    "latex": "A=\\sum_{k=0}^{\\infty}\\frac{q^k}{k+1}",
+    "inspect": "The infinity is the upper limit; k+1 is the denominator."
+  },
+  {
+    "id": "IND-048",
+    "label": "Finite difference sum",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": false,
+    "latex": "T=\\sum_{j=1}^{n}{(x_j-x_{j-1})}",
+    "inspect": "The signed difference belongs inside the sum."
+  },
+  {
+    "id": "IND-049",
+    "label": "Partition product",
+    "family": "sums-products",
+    "status": "supported",
+    "inline": true,
+    "latex": "Z=\\prod_{r=1}^{m}\\left(1+q_r\\right)",
+    "inspect": "Each product term includes one plus q with subscript r."
+  },
+  {
+    "id": "IND-050",
+    "label": "Accumulated charge",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": false,
+    "latex": "Q=\\int_{0}^{T}i(t)\\,\\mathrm{d}t",
+    "inspect": "The bounds are zero and T; the differential d is upright."
+  },
+  {
+    "id": "IND-051",
+    "label": "Position primitive",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": false,
+    "latex": "x=\\int v(t)\\,\\mathrm{d}t",
+    "inspect": "The integral has no displayed bounds."
+  },
+  {
+    "id": "IND-052",
+    "label": "Exponential decay",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": true,
+    "latex": "M=\\int_{0}^{\\infty}\\exp(-kt)\\,\\mathrm{d}t",
+    "inspect": "Both the infinite upper bound and minus sign remain visible."
+  },
+  {
+    "id": "IND-053",
+    "label": "Nested integrals",
+    "family": "integrals-limits",
+    "status": "boundary",
+    "inline": false,
+    "latex": "A=\\int_{0}^{a}{\\int_{0}^{b}f(x,y)\\,\\mathrm{d}y}\\,\\mathrm{d}x",
+    "inspect": "The inner integral ends with dy and the outer with dx."
+  },
+  {
+    "id": "IND-054",
+    "label": "Sinc limit",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\lim_{h\\to 0}\\frac{\\sin h}{h}=1",
+    "inspect": "The approach to zero attaches to lim."
+  },
+  {
+    "id": "IND-055",
+    "label": "Continuum limit",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": true,
+    "latex": "I=\\lim_{n\\to\\infty}\\frac{1}{n}\\sum_{i=1}^{n}u_i",
+    "inspect": "The limit and sum keep separate lower slots."
+  },
+  {
+    "id": "IND-056",
+    "label": "Steady state",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": false,
+    "latex": "c=\\lim_{t\\to\\infty}c(t)",
+    "inspect": "Infinity is at the destination of the arrow."
+  },
+  {
+    "id": "IND-057",
+    "label": "Mean density",
+    "family": "integrals-limits",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\bar{u}=\\frac{1}{b-a}\\int_{a}^{b}u(x)\\,\\mathrm{d}x",
+    "inspect": "The overbar and both integral bounds are present."
+  },
+  {
+    "id": "IND-058",
+    "label": "Heat equation",
+    "family": "differential-operators",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\frac{\\partial u}{\\partial t}=D\\frac{\\partial^2u}{\\partial x^2}",
+    "inspect": "Only the spatial derivative is second order."
+  },
+  {
+    "id": "IND-059",
+    "label": "Continuity law",
+    "family": "differential-operators",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\frac{\\partial\\rho}{\\partial t}+\\nabla\\cdot\\mathbf{j}=0",
+    "inspect": "Nabla is followed by a centered dot and bold j."
+  },
+  {
+    "id": "IND-060",
+    "label": "Sensitivity",
+    "family": "differential-operators",
+    "status": "supported",
+    "inline": false,
+    "latex": "s_i=\\frac{\\partial J}{\\partial\\theta_i}",
+    "inspect": "Theta and its index i stay in the denominator."
+  },
+  {
+    "id": "IND-061",
+    "label": "Chain rule",
+    "family": "differential-operators",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\frac{\\mathrm{d}y}{\\mathrm{d}t}=\\frac{\\mathrm{d}y}{\\mathrm{d}x}\\frac{\\mathrm{d}x}{\\mathrm{d}t}",
+    "inspect": "Three complete fractions use upright d."
+  },
+  {
+    "id": "IND-062",
+    "label": "Acceleration",
+    "family": "differential-operators",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\ddot{x}=\\frac{F}{m}",
+    "inspect": "Two dots sit above x only."
+  },
+  {
+    "id": "IND-063",
+    "label": "Mixed derivative",
+    "family": "differential-operators",
+    "status": "supported",
+    "inline": false,
+    "latex": "H_{ij}=\\frac{\\partial^2f}{\\partial x_i\\partial x_j}",
+    "inspect": "Both indexed variables occupy the common denominator."
+  },
+  {
+    "id": "IND-064",
+    "label": "Vector magnitude",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": true,
+    "latex": "r=\\left\\|\\mathbf{x}\\right\\|",
+    "inspect": "Double bars surround a bold vector."
+  },
+  {
+    "id": "IND-065",
+    "label": "Residual norm",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": false,
+    "latex": "e=\\left\\|A\\mathbf{x}-\\mathbf{b}\\right\\|_2",
+    "inspect": "The 2 is outside the closing double bar."
+  },
+  {
+    "id": "IND-066",
+    "label": "Distance bound",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\left|x-y\\right|\\le\\epsilon",
+    "inspect": "Single bars enclose the difference and epsilon sits to the right."
+  },
+  {
+    "id": "IND-067",
+    "label": "Set intersection",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": true,
+    "latex": "x\\in A\\cap B",
+    "inspect": "The membership sign precedes the intersection."
+  },
+  {
+    "id": "IND-068",
+    "label": "Subset union",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": false,
+    "latex": "A\\subseteq A\\cup B",
+    "inspect": "The subset relation includes the equality stroke."
+  },
+  {
+    "id": "IND-069",
+    "label": "Excluded index",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": false,
+    "latex": "j\\notin S",
+    "inspect": "The membership symbol has a negation stroke."
+  },
+  {
+    "id": "IND-070",
+    "label": "Feasible indices",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": true,
+    "latex": "S=\\left\\{i:a_i\\ge 0\\right\\}",
+    "inspect": "Two braces enclose the indexed inequality."
+  },
+  {
+    "id": "IND-071",
+    "label": "Domain inclusion",
+    "family": "norms-sets",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\forall x\\in A,x\\in B",
+    "inspect": "The quantifier precedes two membership clauses."
+  },
+  {
+    "id": "IND-072",
+    "label": "Position estimate",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\hat{x}_{k}=x_k+e_k",
+    "inspect": "The hat covers x and its subscript is k."
+  },
+  {
+    "id": "IND-073",
+    "label": "Mean error",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\overline{x-y}=m",
+    "inspect": "The horizontal line spans the entire difference."
+  },
+  {
+    "id": "IND-074",
+    "label": "Segment vector",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\overrightarrow{AB}=\\vec{v}",
+    "inspect": "Each arrow covers its own operand; the first covers two letters."
+  },
+  {
+    "id": "IND-075",
+    "label": "Spectral estimate",
+    "family": "accents-style",
+    "status": "exploratory",
+    "inline": false,
+    "latex": "\\widehat{fg}=F",
+    "inspect": "A wide hat spans both f and g."
+  },
+  {
+    "id": "IND-076",
+    "label": "Horizontal speed",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": true,
+    "latex": "\\dot{x}=v_x",
+    "inspect": "A single dot hovers over x."
+  },
+  {
+    "id": "IND-077",
+    "label": "Body force",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\mathbf{F}=m\\mathbf{a}",
+    "inspect": "F and a appear in bold, m uses variable styling."
+  },
+  {
+    "id": "IND-078",
+    "label": "Gas constant",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": false,
+    "latex": "R=8.31\\,\\mathrm{J}/\\mathrm{mol}",
+    "inspect": "Unit symbols J and mol are upright."
+  },
+  {
+    "id": "IND-079",
+    "label": "Gram matrix",
+    "family": "accents-style",
+    "status": "supported",
+    "inline": true,
+    "latex": "A^{\\mathrm{T}}A=B",
+    "inspect": "The exponent T is upright atop the first A."
+  },
+  {
+    "id": "IND-080",
+    "label": "Least squares",
+    "family": "optimization",
+    "status": "supported",
+    "inline": false,
+    "latex": "J=\\sum_{i=1}^{n}{(y_i-f_i)^2}",
+    "inspect": "The entire residual is squared within the summation."
+  },
+  {
+    "id": "IND-081",
+    "label": "Box constraint",
+    "family": "optimization",
+    "status": "supported",
+    "inline": false,
+    "latex": "l_j\\le x_j\\le u_j",
+    "inspect": "Verify the order lower, variable, upper and matching subscripts."
+  },
+  {
+    "id": "IND-082",
+    "label": "Minimum energy",
+    "family": "optimization",
+    "status": "supported",
+    "inline": true,
+    "latex": "E=\\min_{x\\in S}f(x)",
+    "inspect": "The feasible-set clause belongs beneath min."
+  },
+  {
+    "id": "IND-083",
+    "label": "Maximum score",
+    "family": "optimization",
+    "status": "supported",
+    "inline": false,
+    "latex": "s=\\max_{1\\le j\\le n}g_j",
+    "inspect": "A chained inequality occupies the lower slot of max."
+  },
+  {
+    "id": "IND-084",
+    "label": "Lagrangian",
+    "family": "optimization",
+    "status": "supported",
+    "inline": false,
+    "latex": "L=f(x)+\\lambda g(x)",
+    "inspect": "The multiplier lambda precedes the constraint function."
+  },
+  {
+    "id": "IND-085",
+    "label": "Regularization",
+    "family": "optimization",
+    "status": "supported",
+    "inline": true,
+    "latex": "J=\\left\\|Ax-b\\right\\|_2^2+\\lambda\\left\\|x\\right\\|_2^2",
+    "inspect": "Two squared norms have separate closing bars and lower indices."
+  },
+  {
+    "id": "IND-086",
+    "label": "Probability simplex",
+    "family": "optimization",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\sum_{i=1}^{n}p_i=1,\\quad p_i\\ge 0",
+    "inspect": "Both the sum equality and the nonnegative condition are visible."
+  },
+  {
+    "id": "IND-087",
+    "label": "Gradient step",
+    "family": "optimization",
+    "status": "supported",
+    "inline": false,
+    "latex": "x_{k+1}=x_k-\\eta\\nabla f(x_k)",
+    "inspect": "The gradient term is subtracted and eta scales it."
+  },
+  {
+    "id": "IND-088",
+    "label": "Root mean square",
+    "family": "nested-research",
+    "status": "boundary",
+    "inline": true,
+    "latex": "r=\\sqrt{\\frac{1}{n}\\sum_{i=1}^{n}x_i^2}",
+    "inspect": "The square root encloses both the fraction and the sum."
+  },
+  {
+    "id": "IND-089",
+    "label": "Gaussian kernel",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "K=\\exp\\left(-\\frac{(x-y)^2}{2\\sigma^2}\\right)",
+    "inspect": "The fraction is negated inside the exponential parentheses."
+  },
+  {
+    "id": "IND-090",
+    "label": "Normalized inner product",
+    "family": "nested-research",
+    "status": "boundary",
+    "inline": false,
+    "latex": "c=\\frac{\\sum_{i=1}^{n}a_ib_i}{\\sqrt{\\sum_{i=1}^{n}a_i^2}\\sqrt{\\sum_{i=1}^{n}b_i^2}}",
+    "inspect": "Two radicals share the denominator; each contains its own sum."
+  },
+  {
+    "id": "IND-091",
+    "label": "Posterior variance",
+    "family": "nested-research",
+    "status": "boundary",
+    "inline": true,
+    "latex": "v=\\frac{1}{\\frac{1}{v_0}+\\frac{n}{s^2}}",
+    "inspect": "v-zero and squared s belong to separate nested denominators."
+  },
+  {
+    "id": "IND-092",
+    "label": "Log spectral ratio",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "d=\\ln\\left(\\frac{\\sqrt{P_1+q}}{\\sqrt{P_2+q}}\\right)",
+    "inspect": "The logarithm argument has a radical on each side of the fraction."
+  },
+  {
+    "id": "IND-093",
+    "label": "Mean absolute deviation",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "D=\\frac{1}{n}\\sum_{i=1}^{n}\\left|x_i-\\bar{x}\\right|",
+    "inspect": "The mean has an overbar inside the absolute-value bars."
+  },
+  {
+    "id": "IND-094",
+    "label": "Bayesian update",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": true,
+    "latex": "p=\\frac{\\alpha+s}{\\alpha+\\beta+n}",
+    "inspect": "Alpha occurs twice but beta only in the denominator."
+  },
+  {
+    "id": "IND-095",
+    "label": "Complex susceptibility",
+    "family": "nested-research",
+    "status": "exploratory",
+    "inline": false,
+    "latex": "\\chi=\\frac{A}{\\omega_0^2-\\omega^2+\\mathrm{i}\\gamma\\omega}",
+    "inspect": "A single denominator contains both frequencies and an upright imaginary unit."
+  },
+  {
+    "id": "IND-096",
+    "label": "Damped oscillator",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "m\\ddot{x}+c\\dot{x}+kx=F(t)",
+    "inspect": "Acceleration and velocity are distinguished by dot counts."
+  },
+  {
+    "id": "IND-097",
+    "label": "Adaptive step size",
+    "family": "nested-research",
+    "status": "exploratory",
+    "inline": true,
+    "latex": "\\eta_k=\\frac{a}{\\sqrt{b+\\sum_{j=1}^{k}g_j^2}}",
+    "inspect": "The bound k is under the radical in the denominator."
+  },
+  {
+    "id": "IND-098",
+    "label": "Two-state covariance",
+    "family": "nested-research",
+    "status": "exploratory",
+    "inline": false,
+    "latex": "P=\\begin{pmatrix}\\sigma_x^2&\\rho\\sigma_x\\sigma_y\\\\\\rho\\sigma_x\\sigma_y&\\sigma_y^2\\end{pmatrix}",
+    "inspect": "Diagonal variances flank equal off-diagonal covariances."
+  },
+  {
+    "id": "IND-099",
+    "label": "Exponential moving mean",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "m_t=\\beta m_{t-1}+(1-\\beta)x_t",
+    "inspect": "Previous and current indices sit below distinct symbols."
+  },
+  {
+    "id": "IND-100",
+    "label": "Finite volume flux",
+    "family": "nested-research",
+    "status": "exploratory",
+    "inline": true,
+    "latex": "q_{i+1}=q_i-\\frac{\\Delta t}{\\Delta x}(F_{i+1}-F_i)",
+    "inspect": "The parentheses enclose a forward difference of fluxes."
+  },
+  {
+    "id": "IND-101",
+    "label": "Weighted constraint",
+    "family": "nested-research",
+    "status": "exploratory",
+    "inline": false,
+    "latex": "\\min_{x\\in S}\\sum_{i=1}^{n}w_i\\left|a_i-x\\right|",
+    "inspect": "The sum has its own independent limits after the constrained minimum."
+  },
+  {
+    "id": "IND-102",
+    "label": "Mass integral",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "M=\\int_{a}^{b}\\rho(x)A(x)\\,\\mathrm{d}x",
+    "inspect": "Density and area multiply inside the bounded integral."
+  },
+  {
+    "id": "IND-103",
+    "label": "Correlation sum",
+    "family": "nested-research",
+    "status": "exploratory",
+    "inline": true,
+    "latex": "C_k=\\frac{1}{n-k}\\sum_{i=1}^{n-k}{(x_i-m)(x_{i+k}-m)}",
+    "inspect": "The upper limit and denominator agree; the second index includes a shift."
+  },
+  {
+    "id": "IND-104",
+    "label": "Eigenvalue equation",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "\\det\\left(A-\\lambda I\\right)=0",
+    "inspect": "The determinant function encloses the identity term in parentheses."
+  },
+  {
+    "id": "IND-105",
+    "label": "Nonlinear observation",
+    "family": "nested-research",
+    "status": "supported",
+    "inline": false,
+    "latex": "y_k=\\frac{x_k}{\\sqrt{1+x_k^2}}+e_k",
+    "inspect": "The indexed error is outside the fraction."
+  },
+  {
+    "id": "NEG-001",
+    "label": "Nonnative accent",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\tau=\\eta\\dot{\\gamma}",
+    "inspect": "A dot on a Greek letter falls outside the single-Latin-letter accent rule."
+  },
+  {
+    "id": "NEG-002",
+    "label": "Indexed radical",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\sqrt[3]{x+1}",
+    "inspect": "An explicit root index is outside the supported grammar."
+  },
+  {
+    "id": "NEG-003",
+    "label": "Missing fraction slot",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\frac{a+b}",
+    "inspect": "The denominator is absent."
+  },
+  {
+    "id": "NEG-004",
+    "label": "Ragged array",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\begin{matrix}a&b\\\\c\\end{matrix}",
+    "inspect": "The second row lacks one cell."
+  },
+  {
+    "id": "NEG-005",
+    "label": "Duplicate upper slot",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "x^{a}^{b}",
+    "inspect": "The base has two superscripts."
+  },
+  {
+    "id": "NEG-006",
+    "label": "Mismatched terminator",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\begin{pmatrix}v\\end{bmatrix}",
+    "inspect": "The environment names differ."
+  },
+  {
+    "id": "NEG-007",
+    "label": "Nondisplayable command",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\unlisted{x}",
+    "inspect": "The control sequence has no published representation."
+  },
+  {
+    "id": "NEG-008",
+    "label": "Partial denominator",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\frac{x}{1+x",
+    "inspect": "The closing brace is absent."
+  },
+  {
+    "id": "NEG-009",
+    "label": "Unsupported alphabet",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\mathcal{L}(x)",
+    "inspect": "The calligraphic alphabet has no encoding in this implementation."
+  },
+  {
+    "id": "NEG-010",
+    "label": "Empty sum operand",
+    "family": "rejection",
+    "status": "reject",
+    "latex": "\\sum_{j=0}^{N}",
+    "inspect": "The sum has bounds and no operand."
+  }
+]

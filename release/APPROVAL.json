@@ -1,8 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "status": "BLOCKED",
   "project": "academic-mathtype-engine",
-  "version": "1.0.0rc1",
+  "version": "1.0.0.dev1",
   "license_expression": null,
   "reviewer": null,
   "reviewed_on": null,
@@ -25,12 +25,12 @@
     "native_shell": {
       "status": "PENDING",
       "evidence": [],
-      "note": "Clarify rights for extracted OLE container, metadata and MTEF preferences."
+      "note": "Review exclusion of the historical shell and rights in generated native metadata and optional local sample processing."
     },
     "object_xml": {
       "status": "PENDING",
       "evidence": [],
-      "note": "Clarify scope for extracted Word object template."
+      "note": "Review independent XML construction and verify exclusion of the historical template."
     },
     "dependencies": {
       "status": "PENDING",
@@ -41,7 +41,20 @@
       "status": "PENDING",
       "evidence": [],
       "note": "Review package name, trademark wording, approved license scope and exact files to distribute."
+    },
+    "local_profile": {
+      "status": "PENDING",
+      "evidence": [],
+      "note": "Review permitted local transformation and retention of selected compatibility data, terms by version, and user documentation."
     }
   },
-  "approved_files": {}
+  "approved_files": {},
+  "desktop": {
+    "status": "PENDING_DESKTOP_VALIDATION",
+    "evidence": [],
+    "word_version": null,
+    "mathtype_version": null,
+    "source_files_sha256": null,
+    "corpus_sha256": null
+  }
 }

@@ -1,20 +1,18 @@
-# Third-party notices and provenance
+# Third-party components and historical references
 
-This file records sources investigated during V1–V11, dependencies and retained binary fixtures. It is not a finding that all redistribution rights have been cleared.
+This inventory distinguishes install-time components from repositories consulted during historical development. Exact copyright notices and license texts for material approved for distribution must accompany that distribution as required. [Rights status](LICENSE_STATUS.md) · [Function-level provenance](SOURCE_PROVENANCE.md)
 
-| Source | Role | Known license / status |
-| --- | --- | --- |
-| [npofsi/docx-equation](https://github.com/npofsi/docx-equation) | Initial MTEF/OLE implementation investigation | [AGPL v3](https://github.com/npofsi/docx-equation/blob/main/LICENSE); audit any reused source, preserve notices and applicable terms |
-| [loveTimish/latextomathtype](https://github.com/loveTimish/latextomathtype) | MTEF record conventions and Java reference implementation used in later diagnostics | No root LICENSE found; no redistribution grant assumed |
-| MathType / WIRIS | Native OLE sample, MTEF interoperability, desktop test environment | Proprietary product; template redistribution rights not confirmed |
-| python-docx 1.2.0 | DOCX construction | MIT |
-| lxml 6.1.1 | XML processing | BSD-3-Clause (see distribution notices for bundled components) |
-| Pillow 12.3.0 | Preview image processing | MIT-CMU |
-| Matplotlib 3.10.8 | Fallback math preview | Matplotlib license (PSF-style) |
-| TeX distribution / latex / dvipng | Optional preview renderer | Distribution-specific licenses; installed separately, not bundled |
+| Component | Use and observed terms |
+| --- | --- |
+| npofsi/docx-equation | Historical MTEF/OLE investigation. Copyright © 2026 npofsi in the MIT v0.3.0 archives. Later source metadata declares AGPL-3.0-only. Determine actual revision before attributing any incorporated expression. [Version evidence](SOURCE_PROVENANCE.md) |
+| loveTimish/latextomathtype | Historical record conventions and diagnostics. No project-wide license file found in inspected reachable history. An earlier README designation was removed. [History and attribution](SOURCE_PROVENANCE.md) |
+| MathType / WIRIS and Microsoft Word | Product and format identifiers describe interoperability. Historical shell, XML and benchmark contain material extracted from or generated with proprietary tools. The project is independent of the vendors. [Asset inventory](ASSET_PROVENANCE.md) |
+| python-docx 1.2.0 | MIT. The installed dependency supplies the blank DOCX container, including its default document parts. [License](https://github.com/python-openxml/python-docx/blob/v1.2.0/LICENSE) |
+| lxml 6.1.1 | BSD-3-Clause according to package metadata. Distributed lxml wheels can carry libxml2, libxslt and additional notices. [Project licensing](https://lxml.de/copyright.html) |
+| Pillow 12.3.0 | MIT-CMU metadata. See individual binary distributions for their bundled library notices. [Pillow license](https://pillow.readthedocs.io/en/stable/about.html#license) |
+| Matplotlib 3.10.8 | Matplotlib's PSF-style license, with separate notices for bundled software and fonts, including assets usable by the preview renderer. [License and dependencies](https://matplotlib.org/stable/project/license.html) |
+| olefile 0.47 | BSD license for independent compound-file inspection. [Project licensing](https://www.decalage.info/olefile) |
+| tomli | Conditional test/release tooling for Python versions lacking tomllib. MIT. [License](https://github.com/hukkin/tomli/blob/master/LICENSE) |
+| TeX distribution, LaTeX, dvipng and fonts | Optional, installed by the user or test environment. Individual packages and fonts have their own terms. A binary, font program or complete TeX distribution would require a separate redistribution review. [TeX Live licensing](https://tug.org/texlive/copying.html) |
 
-Dependency license labels above come from installed package metadata; consult the respective distributions for complete license text and bundled components.
-
-The original user sample Word document is excluded. The frozen assets/native_shell.bin and assets/object.xml were extracted from MathType-derived objects. The original benchmark contains generated OLE streams and preview images. These are existing frozen assets, not claimed as newly authored or independently licensed. MathType and Word are third-party products; this is an independent interoperability project and is not affiliated with their vendors.
-
-The frozen Python implementation was extracted from the private V12 bundle after V2–V11 iterative diagnostics. References, known boundaries and desktop validation are documented in VALIDATION.md. See LICENSE_STATUS.md before any redistribution or registry release.
+The listed versions identify reviewed installations. Actual dependency versions and bundled native libraries depend on platform and resolver. The wheel and sdist inventory should be checked separately for each approved package release. No upstream implementation archive, WIRIS SDK or proprietary font is authorized by this inventory.
