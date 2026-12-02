@@ -1,8 +1,10 @@
+import tarfile
+import io
 import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
-from check_release import check_rights, load_approval, read_archive, check_metadata, digest
+from check_release import check_rights, load_approval, read_archive, check_metadata, digest, check_archive, SOURCE_FILES, runtime_digest
 
 class ReleaseTests(unittest.TestCase):
     def test_pending_review_blocks(self):
@@ -52,6 +54,53 @@ class ReleaseTests(unittest.TestCase):
                 z.writestr("academic_mathtype/engine.py", b"example")
             self.assertEqual(digest(read_archive(path)["academic_mathtype/engine.py"]),
                              digest(b"example"))
+
+    def test_templates_in_wheel_always_block(self):
+        record = load_approval()
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / f"academic_mathtype_engine-{record['version']}-py3-none-any.whl"
+            for name in ("assets/native_shell.bin", "assets/object.xml", "engine.py"):
+                with self.subTest(name=name):
+                    with ZipFile(path, "w") as z:
+                        z.writestr("academic_mathtype/" + name, b"fixture")
+                    with self.assertRaisesRegex(ValueError, "Unexpected package module"):
+                        check_archive(path, record, {})
+
+    def test_historical_sdist_members_block(self):
+        record = load_approval()
+        stem = "academic_mathtype_engine-" + record["version"]
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / (stem + ".tar.gz")
+            for name in ("assets/native_shell.bin", "assets/object.xml", "regression_assets/benchmark.docx",
+                         "src/academic_mathtype/engine.py", "setup.py"):
+                with self.subTest(name=name):
+                    with tarfile.open(path, "w:gz") as t:
+                        info = tarfile.TarInfo(stem + "/" + name)
+                        t.addfile(info, io.BytesIO())
+                    with self.assertRaisesRegex(ValueError, "Unapproved member"):
+                        check_archive(path, record, {})
+
+    def test_owner_and_desktop_acceptance_are_bound_to_exact_files(self):
+        record = load_approval()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            files = {}
+            for name in SOURCE_FILES | {"LICENSE"}:
+                (root / name).parent.mkdir(exist_ok=True, parents=True)
+                (root / name).write_bytes(b"test fixture")
+                files[name] = digest(b"test fixture")
+            record.update(version="1.0.0", status="APPROVED", license_expression="MIT", reviewer="fixture",
+                          reviewed_on="2000-01-01", approved_files=files)
+            for right in record["rights"].values():
+                right.update(status="CLEARED", evidence=["fixture"])
+            with self.assertRaisesRegex(ValueError, "desktop acceptance"):
+                check_rights(record, root)
+            record["desktop"].update(status="PASSED", evidence=["fixture"], word_version="example",
+                                     mathtype_version="example", source_files_sha256=runtime_digest(files))
+            self.assertEqual(check_rights(record, root), files)
+            (root / "src/academic_mathtype/native.py").write_bytes(b"changed fixture")
+            with self.assertRaisesRegex(ValueError, "Approved file changed"):
+                check_rights(record, root)
 
 if __name__ == "__main__":
     unittest.main()
