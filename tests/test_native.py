@@ -10,7 +10,7 @@ import unittest
 import olefile
 
 from academic_mathtype.compound import MAX_FILE, read_compound, write_compound
-from academic_mathtype.native import CLSID, HEADER, NATIVE, pack_ole, read_body, read_equation
+from academic_mathtype.native import CLSID, HEADER, MAX_BODY, NATIVE, pack_ole, read_body, read_equation
 
 CHAR_X = bytes((2, 0, 131, ord('x'), 0))
 
@@ -50,6 +50,15 @@ class NativeTests(unittest.TestCase):
                 self.assertEqual(read_body(blob), body)
                 self.assertEqual(HEADER.unpack_from(native)[3], len(native) - HEADER.size)
                 self.assertEqual(native[HEADER.size + 10], int(inline))
+
+    def test_native_body_at_capacity(self):
+        # Fill the last byte with a valid FULL size record.
+        body = CHAR_X * (MAX_BODY // len(CHAR_X)) + bytes([10]) * (MAX_BODY % len(CHAR_X))
+        blob = pack_ole(body)
+        self.assertEqual(read_body(blob), body)
+        self.assertEqual(self.cross_read(blob)[NATIVE], read_equation(blob))
+        with self.assertRaisesRegex(ValueError, "1 MiB"):
+            pack_ole(body + bytes([10]))
 
     def test_parallel_determinism(self):
         with ThreadPoolExecutor(max_workers=4) as pool:
