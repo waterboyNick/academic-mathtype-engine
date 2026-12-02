@@ -1,9 +1,7 @@
-# Licensing status and release gate
+# Licensing status
 
-The repository owner intends to make the project open source. This maintenance change documents the current licensing evidence; it does not assert an unverified right to sublicense third-party code or native MathType assets.
+The package's public release is blocked pending a rights decision for the candidate files. No project-wide open-source license or SPDX expression has been approved. [Approval ledger](release/APPROVAL.json) · [License recommendation and owner inquiries](LICENSE_AUDIT.md)
 
-- The referenced docx-equation repository has a GNU AGPL v3 license. Preserve applicable notices and comply with its terms wherever protected implementation was reused. A change in language or modifications do not automatically remove these obligations.
-- The root of latextomathtype had no LICENSE file at the time of review. The engine was informed by its record conventions and the MTEF documentation. Whether any protected expression was incorporated requires a source-level audit; no permission to redistribute that project's implementation is assumed.
-- The native shell, object XML and benchmark document include data originating in a MathType-generated sample. They are retained from the already-public frozen baseline; no grant of rights in proprietary MathType material is asserted.
+The published docx-equation 0.3.0 source and license were verified as MIT in both PyPI archives. Later Git revisions declare AGPL-3.0-only. The latextomathtype README formerly mentioned MIT and that statement was removed in April 2026. The precise revisions consulted by the historical project and whether any protected upstream expression survives remain unknown. [Source-level evidence](SOURCE_PROVENANCE.md)
 
-No blanket OSI license is assigned in this change. GNU AGPL-3.0 is a candidate for original code and any compatible derivative work, subject to confirming ownership, scope and required notices. A package build is available for local testing; do not upload a public PyPI release until the owner has cleared the source and asset licensing. Public visibility alone does not grant reuse rights. See THIRD_PARTY_NOTICES.md.
+The two extracted templates and the historical V11 document retain material from a native MathType sample. The frozen tag, generated document and local user profiles have distinct provenance from the new writer source. Package archives must exclude the templates, benchmark, private data and user profiles. Local packaging, structural tests and historical desktop evidence do not authorize public distribution. [Asset evidence](ASSET_PROVENANCE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
