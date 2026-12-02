@@ -54,6 +54,7 @@
     "evidence": [],
     "word_version": null,
     "mathtype_version": null,
-    "source_files_sha256": null
+    "source_files_sha256": null,
+    "corpus_sha256": null
   }
 }

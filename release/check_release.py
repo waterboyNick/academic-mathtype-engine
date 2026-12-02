@@ -20,6 +20,7 @@ PACKAGE_FILES = {f"src/academic_mathtype/{name}.py" for name in (
     "__init__", "__main__", "cli", "formula", "records", "compound", "native",
     "document", "opc", "profiles",
 )}
+DESKTOP_INPUT = "validation/independent.json"
 NOTICES = {"THIRD_PARTY_NOTICES.md", "LICENSE_STATUS.md"}
 SOURCE_FILES = PACKAGE_FILES | NOTICES | {
     "README.md", "README.zh-CN.md", "CHANGELOG.md", "pyproject.toml", "MANIFEST.in",
@@ -91,8 +92,9 @@ def check_rights(record, root=ROOT):
     desktop = record.get("desktop", {})
     require(desktop.get("status") == "PASSED" and has_evidence(desktop)
             and desktop.get("word_version") and desktop.get("mathtype_version")
-            and desktop.get("source_files_sha256") == runtime_digest(files),
-            "Missing desktop acceptance for this exact runtime")
+            and desktop.get("source_files_sha256") == runtime_digest(files)
+            and desktop.get("corpus_sha256") == source_hashes(root, [DESKTOP_INPUT])[DESKTOP_INPUT],
+            "Missing desktop acceptance for this exact runtime and corpus")
     return files
 
 
@@ -129,6 +131,9 @@ def read_archive(path):
 
 def check_metadata(data, record):
     msg = BytesParser().parsebytes(data)
+    singleton = {"Name", "Version", "Metadata-Version", "Summary", "License-Expression",
+                 "Requires-Python", "Description-Content-Type"}
+    require(all(len(msg.get_all(key, [])) <= 1 for key in singleton), "Duplicate singleton metadata")
     require(msg.get("Name") == record["project"], "Wrong package name")
     require(msg.get("Version") == record["version"], "Wrong package version")
     require(msg.get("License-Expression") == record["license_expression"], "Missing or mismatched SPDX license expression")
@@ -143,6 +148,17 @@ def check_project_metadata(msg):
         import tomli as tomllib
     with (ROOT / "pyproject.toml").open("rb") as config:
         project = tomllib.load(config)["project"]
+    known = {"Metadata-Version", "Name", "Version", "Summary", "Project-URL", "Classifier",
+             "Requires-Python", "Description-Content-Type", "License-File", "License-Expression",
+             "Requires-Dist", "Provides-Extra", "Dynamic"}
+    require(set(msg.keys()) <= known and msg.get("Summary") == project["description"],
+            "Unreviewed metadata field or project summary")
+    require(set(msg.get_all("Classifier", [])) == set(project["classifiers"]), "Unexpected classifiers")
+    urls = {f"{label}, {url}" for label, url in project["urls"].items()}
+    require(set(msg.get_all("Project-URL", [])) == urls, "Unexpected project URLs")
+    require(msg.get("Description-Content-Type") == "text/markdown", "Unexpected README format")
+    require(msg.get("Metadata-Version") == "2.4" and set(msg.get_all("Dynamic", [])) <= {"license-file"},
+            "Metadata schema or dynamic fields changed")
     expected = {Requirement(spec) for spec in project["dependencies"]}
     extras = project.get("optional-dependencies", {})
     for extra, requirements in extras.items():
@@ -154,6 +170,25 @@ def check_project_metadata(msg):
             "Unexpected runtime or optional dependencies")
     require(set(msg.get_all("Provides-Extra", [])) == set(extras), "Unexpected optional extras")
     require(msg.get("Requires-Python") == project["requires-python"], "Unexpected Python requirement")
+
+
+def check_egg_dependencies(data, msg):
+    from packaging.requirements import Requirement
+    requires = set()
+    markers = []
+    for line in data.decode().splitlines():
+        if not line:
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            extra, _, condition = line[1:-1].partition(":")
+            markers = [condition] if condition else []
+            if extra:
+                require(extra in msg.get_all("Provides-Extra", []), "Unexpected sdist extra")
+                markers.append(f'extra == "{extra}"')
+        else:
+            requires.add(Requirement(line + ("; " + " and ".join(markers) if markers else "")))
+    require(requires == {Requirement(spec) for spec in msg.get_all("Requires-Dist", [])},
+            "Unexpected sdist requirements")
 
 
 def check_wheel_record(files, path):
@@ -239,6 +274,7 @@ def check_archive(path, record, approved):
         require(files[egg_prefix + "entry_points.txt"].decode().strip() == CLI_SPEC,
                 "Unexpected sdist entry point")
         require(files[egg_prefix + "top_level.txt"].strip() == b"academic_mathtype", "Unexpected sdist import name")
+        check_egg_dependencies(files[egg_prefix + "requires.txt"], msg)
     return {name: digest(data) for name, data in sorted(files.items())}
 
 
@@ -259,7 +295,8 @@ def main():
             names = SOURCE_FILES | ({"LICENSE"} if (ROOT / "LICENSE").is_file() else set())
             approved = source_hashes(ROOT, names)
         if args.command == "source-digests":
-            print(json.dumps({"files": approved, "runtime_sha256": runtime_digest(approved)}, indent=2))
+            print(json.dumps({"files": approved, "runtime_sha256": runtime_digest(approved),
+                              "corpus_sha256": source_hashes(ROOT, [DESKTOP_INPUT])[DESKTOP_INPUT]}, indent=2))
             return 0
         paths = sorted(args.dist.iterdir())
         require(len(paths) == 2 and sum(p.suffix == ".whl" for p in paths) == 1

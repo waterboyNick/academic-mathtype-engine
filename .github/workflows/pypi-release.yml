@@ -9,6 +9,9 @@ jobs:
   approval:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -16,6 +19,12 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s release -v
       - run: python release/check_release.py rights
+      - name: Require a configured human deployment review before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/pypi" |
+            jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))'
 
   regression:
     needs: approval
@@ -25,6 +34,8 @@ jobs:
     needs: regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.hash.outputs.digest }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -37,6 +48,12 @@ jobs:
           python -m twine check --strict dist/*
           python release/check_release.py verify
           python release/smoke_install.py
+      - name: Record exact archive hashes for deployment review
+        id: hash
+        run: |
+          sha256sum dist/*.whl dist/*.tar.gz > "$RUNNER_TEMP/release.sha256"
+          cat "$RUNNER_TEMP/release.sha256" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/release.sha256" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: approved-distributions
@@ -58,6 +75,13 @@ jobs:
         with:
           name: approved-distributions
           path: dist/
+      - name: Match downloaded packages to the reviewed hashes
+        env:
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        run: |
+          test "$(find dist -type f | wc -l)" -eq 2
+          sha256sum dist/*.whl dist/*.tar.gz > "$RUNNER_TEMP/release.sha256"
+          echo "$EXPECTED  $RUNNER_TEMP/release.sha256" | sha256sum --check --strict
       - uses: pypa/gh-action-pypi-publish@106e0b0b7c337fa67ed433972f777c6357f78598 # v1.13.0
         with:
           packages-dir: dist/
