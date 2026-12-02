@@ -703,7 +703,7 @@
   },
   {
     "id": "IND-079",
-    "label": "Hermitian index",
+    "label": "Gram matrix",
     "family": "accents-style",
     "status": "supported",
     "inline": true,
