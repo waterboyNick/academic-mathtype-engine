@@ -59,7 +59,8 @@ def main():
     docx = args.output / "Independent-MathType-105.docx"
     sheet = args.output / "Windows-MathType-checklist.csv"
     source = args.output / CORPUS.name
-    if any(path.exists() for path in (docx, sheet, source)):
+    instructions = args.output / "README.md"
+    if any(path.exists() for path in (docx, sheet, source, instructions)):
         parser.error("Packet files already exist. Choose a fresh output directory to preserve test results.")
     rows = [row for row in json.loads(CORPUS.read_text(encoding="utf-8"))
             if row["status"] != "reject"]
@@ -74,6 +75,7 @@ def main():
                              row["status"], row["latex"], row["inspect"],
                              *([PENDING] * len(CHECKS)), "", ""))
     shutil.copyfile(CORPUS, source)
+    shutil.copyfile(CORPUS.with_name("README.md"), instructions)
     print(f"{docx}: {len(rows)} native objects and ordered MTEF bodies verified; {PENDING}")
 
 

@@ -26,7 +26,7 @@ python -m unittest discover -s tests -p test_independent_corpus.py
 python validation/generate_desktop.py desktop-packet
 ```
 
-The generator creates the DOCX, the UTF-8 CSV checklist and a copy of the complete JSON.
+The generator creates the DOCX, the UTF-8 CSV checklist, the complete JSON and these instructions.
 The repository test compares accepted expression bodies with the controlled frozen encoder.
 The packet generator checks relationship order and uses olefile to read each Equation
 Native stream. It checks the declared length and inline option, parses the definition
@@ -63,3 +63,19 @@ synthetic expression and an edited copy can be retained locally for diagnosis.
 Every checklist cell starts at `PENDING_DESKTOP_VALIDATION`. A successful generator run
 verifies the file structure and embedded expression ordering. The tester supplies all
 six desktop observations.
+
+## Windows 实机记录
+
+请先用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 记录原始 DOCX 的哈希，同时记录
+测试日期、引擎版本或提交、Windows 版本、桌面 Word 的版本和位数、MathType 的版本。
+保留原件，在副本上执行修改和保存。首次打开若遇到修复提示，请保留提示原文。
+
+CSV 每行对应文档中的同一编号。对照该行的 LaTeX 和检查要点，依次记录预览是否完整、
+双击是否进入 MathType、编辑界面的数学结构是否正确、能否实际修改、返回 Word 后能否
+保存并看到更新、关闭并重新打开文档后修改是否保留。每一步单独填写 PASS、FAIL 或
+BLOCKED，在 edit_made 栏写明修改的位置及内容。例如把分母中的一个系数改为 3，
+重新打开后检查该系数和相邻分式。保留未测试单元格的 PENDING_DESKTOP_VALIDATION。
+
+出现错误时，记录公式编号、失败步骤、提示原文和软件版本。可从 JSON 中取出该行，
+作为仅含一个元素的列表交给 build 命令，在相同布局和预览环境中复现。预览图的
+显示问题和 MathType 编辑器中公式槽位的问题分别记录，便于核查。
