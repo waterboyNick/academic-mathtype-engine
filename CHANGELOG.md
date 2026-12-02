@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0
+
+- Ship the independent generator with build, validate and doctor. Keep sample-derived settings outside the release.
+- Bind the maintainer’s Windows Word report to the delivered document and compare all its OPC parts with the candidate output.
+- Scope owner approval and package inspection to the exact distribution payload.
+
+## 1.0.0.dev1 — independent writer research branch
+
+- Generate the MTEF header, CFB storage and Word object markup from format fields. The installed package excludes the frozen engine, extracted templates and historical regression documents.
+- Add explicit local profile import, validation, selection and reset. Preserve the four Python entry points and the build/validate CLI.
+- Add independent CFB checks, an original 105-equation desktop packet and bounded validation of incoming DOCX files. Add separate package-content, source-rights and desktop release gates.
+- Windows Word/MathType editing of newly generated objects and owner licensing approval remain pending.
+
 ## 1.0.0rc1 — maintenance and distribution tooling
 
 - Preserve the original v1.0.0-rc1 tag and all eight frozen source/fixture files.

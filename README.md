@@ -1,30 +1,19 @@
 # Academic MathType Engine
 
-[简体中文](README.zh-CN.md) · [Validation record](VALIDATION.md) · [Agent skills](docs/SKILLS.md) · [Licensing status](LICENSE_STATUS.md)
+Generate a Word equation collection from LaTeX on Linux, macOS or Windows. Each equation has its own embedded `Equation.DSMT4` OLE object and associated PNG preview. The independent backend constructs both parts locally. Word and MathType are required on the editing workstation only.
 
-Generate editable MathType-compatible equations in Microsoft Word directly from a supported LaTeX subset using Python. The generation machine does not need Word or MathType; editing the embedded objects requires a compatible, activated desktop MathType installation.
+**Version 1.0.0.** The maintainer checked the delivered 105-equation document in Windows Word and reported that it worked. For the same inputs, the release writer reproduces all 227 document parts byte for byte. The exact desktop builds and per-equation editing observations were not reported. [中文](README.zh-CN.md) · [Verification](VALIDATION_REPORT.md) · [Licensing](LICENSE_STATUS.md)
 
-![Actual formula previews from the V11 benchmark](docs/benchmark-preview.png)
+## Install and generate
 
-*Actual PNG previews extracted from equations 015, 043 and 083 of the frozen V11 benchmark, scaled for illustration. Each corresponding DOCX equation also contains a native editable OLE payload.*
-
-**Try the actual output:** [Download the 100-equation benchmark](regression_assets/MathType_7_V11_Benchmark_100.docx). Open it in desktop Word with MathType and double-click an equation.
-
-## Quick start
-
-Python 3.10+ is required. A full TeX distribution providing `latex`, `dvipng`, `amsmath`, and `amssymb` is recommended for complex previews. Matplotlib mathtext is a narrower fallback. Build locally from the reviewed repository; no PyPI release is claimed.
+Use Python 3.10 or newer. Install from PyPI in your virtual environment.
 
 ```sh
-git clone https://github.com/waterboyNick/academic-mathtype-engine.git
-cd academic-mathtype-engine
-python -m pip install .
-academic-mathtype build examples/quickstart.json demo.docx
-academic-mathtype validate demo.docx --expected 2
+python -m pip install academic-mathtype-engine==1.0.0
+academic-mathtype doctor
 ```
 
-Windows users can also invoke `python -m academic_mathtype`. Use a virtual environment if needed.
-
-### Input format
+For a CLI example, save this UTF-8 array as `input.json`.
 
 ```json
 [
@@ -33,69 +22,40 @@ Windows users can also invoke `python -m academic_mathtype`. Use a virtual envir
 ]
 ```
 
-Unique IDs identify equations; `inline` defaults to false. The CLI refuses to overwrite an existing output unless `--overwrite` is supplied.
+```sh
+academic-mathtype build input.json demo.docx
+academic-mathtype validate demo.docx --expected 2
+```
 
-### Python API
+The equivalent Python program is self-contained.
 
 ```python
 from academic_mathtype import build_docx, compile_latex, pack_ole, validate_docx
 
-cases = [{"id": "eq1", "label": "Fraction", "latex": r"\frac{x_i^2+1}{y_0}"}]
+cases = [{"id": "q", "label": "Normalized response", "latex": r"\frac{x_i^2+1}{y_0}"},
+         {"id": "r", "label": "Inline residual", "latex": "r=x-y", "inline": True}]
 build_docx(cases, "equations.docx")
-validate_docx("equations.docx", 1)
-payload = pack_ole(compile_latex(cases[0]["latex"]))
+validate_docx("equations.docx", len(cases))
+ole_bytes = pack_ole(compile_latex(cases[0]["latex"]))
 ```
 
-The current high-level builder creates an equation collection. Integrating equations into arbitrary existing manuscripts, paper layout, citation management and automatic equation references are separate layers; this repository does not claim to implement them.
+The CLI accepts a UTF-8 JSON array with these same fields. Escape each LaTeX backslash as `\\` in JSON. IDs must be unique. Use `--title` and `--per-page` to lay out a collection. The CLI requires `--overwrite` to replace a file. The Python API validates the entire document before replacing the destination. Installed commands are also available through `python -m academic_mathtype`.
 
-## Architecture
+## Formula and preview support
 
-```text
-LaTeX subset -> parser/AST -> MTEF 5 -> CFB/OLE -> DOCX
-                     + independent PNG preview and XML relationships
-```
+The grammar covers Latin and selected Greek symbols, functions, scripts, fractions, square roots, accents, vector and font styles, fences, six matrix/cases environments, integrals, sums, products and lower limits. Use paired braces for compound operands, e.g. `\sum_{i=1}^{n}{a_i-b_i}`. Indexed roots, arbitrary macros and arbitrary TeX environments are outside this dialect. Limits include 700 tokens per expression, 12 × 12 per matrix and a bounded native body of 1 MiB.
 
-Unsupported syntax raises an error rather than falling back to OMML or image-only equations. Supported families include selected Greek and mathematical symbols, scripts, fractions, square roots, matrices and cases, fences, sums/products/integrals/limits, functions, bold/upright styles and accents.
+Install TeX providing `latex`, `amsmath`, `amssymb` and `dvipng` for the full preview set. With these commands missing, Matplotlib mathtext can render simpler previews. An unavailable preview or unsupported expression aborts the build. Read the diagnostic for the equation ID. Run `doctor` to check the native round trip and whether the TeX commands are discoverable on PATH.
 
-Limits: 700 tokens per formula, 12 x 12 matrix dimensions, and an Equation Native stream smaller than 4096 bytes. Indexed roots, arbitrary macros and many TeX environments are unsupported. Explicitly brace complex operator operands. A renderable preview alone does not establish editable-payload correctness.
+## Verification and contribution
 
-## Validation
-
-| Test | Evidence |
-| --- | --- |
-| V10 desktop | 13/13, maintainer-reported |
-| V11 desktop | 100/100 (77 display, 23 inline), maintainer-reported |
-| Golden LaTeX -> MTEF | 29 exact reproducible input/body pairs |
-| V11 frozen artifact | 100 original OLE/Equation Native hashes |
-| V12 paper sample | Formula portion accepted by maintainer |
-
-Run the reproducible checks:
+The frozen tests verify eight files, 29 exact MTEF bodies and 100 historical OLE/native hashes. The independent corpus includes 105 accepted inputs and 10 rejection cases. The checklist can record separate editing observations for specific desktop builds. [Historical record](VALIDATION.md) · [Acceptance materials](validation/) · [Architecture](ARCHITECTURE.md)
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install ".[test]"
 python -m unittest -v test_engine test_frozen test_document
-python engine.py cases.json full-demo.docx
+python -m unittest discover -s tests -v
+python -m unittest discover -s release -v
 ```
 
-GitHub Actions runs portable regression and generation checks plus a TeX-backed packaging job. No hosted runner is claimed to have licensed desktop MathType. The full original 100-item LaTeX source list is not available in the frozen archive; the 100 original binary fixtures are preserved, and 29 source/body pairs are reproducible.
-
-## Agent integration
-
-- Codex: copy [.agents/skills/academic-mathtype](.agents/skills/academic-mathtype) into your project's or user's skills directory.
-- ChatGPT: use [the portable skill](skills/chatgpt/academic-mathtype) in eligible skill-enabled workspaces, or attach its instructions and reviewed source/wheel in a Python-enabled chat.
-
-See [installation and limitations](docs/SKILLS.md).
-
-## Development and distribution
-
-Keep `v1.0.0-rc1` immutable. `FROZEN_SHA256.json` protects the original eight source/fixture files. Extend the engine only on a separate branch with new tests and desktop verification.
-
-```sh
-python -m pip install build twine
-python -m build
-python -m twine check dist/*
-```
-
-The Python distribution name is `academic-mathtype-engine` and import name is `academic_mathtype`. Build metadata uses the PEP 440 version `1.0.0rc1`. Building a local distribution does not publish it. See [licensing status](LICENSE_STATUS.md) and [third-party notices](THIRD_PARTY_NOTICES.md): no blanket redistribution license has yet been verified; public PyPI publication remains gated. The original user sample is excluded. MathType and Word are third-party products; this is an independent interoperability project.
-
-See [CHANGELOG.md](CHANGELOG.md) for maintenance history.
+Submit changes on a branch with a minimal LaTeX input, its expected mathematical structure and a regression check. Keep private manuscripts, local profiles and third-party template binaries off the repository. Preserve the frozen manifest and tag. The package declares dependency ranges in `pyproject.toml`; `requirements.txt` records the historical reproduction versions. [Agent workflows](docs/SKILLS.md) · [Source provenance](SOURCE_PROVENANCE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Publication gates](PYPI_RELEASE_READINESS.md)

@@ -1,83 +1,61 @@
 # Academic MathType Engine
 
-[English](README.md) · [实机验证记录](VALIDATION.md) · [Skill 使用说明](docs/SKILLS.md) · [授权状态](LICENSE_STATUS.md)
+在 Linux、macOS 或 Windows 上将 LaTeX 公式集合写入 Word。每条公式都含有一个 `Equation.DSMT4` 嵌入对象和与之关联的 PNG 预览。生成端使用 Python，编辑端需要兼容并已激活的桌面版 Word 和 MathType。
 
-使用 Python 将受支持的 LaTeX 数学公式转换成 Word 文档内可编辑的 MathType 兼容 OLE 对象。生成端无需安装 Word 或 MathType；接收端需要安装并激活兼容的桌面版 MathType 才能编辑。
+**版本 1.0.0。** 作者已在 Windows Word 检查上轮交付的 105 式文档，反馈“我已经完成检查了，Word 没问题。”相同输入下，本版生成的 227 个文档部件与该文件逐字节一致。具体桌面版本及逐式编辑结果未单独报告。[English](README.md) · [验证报告](VALIDATION_REPORT.md) · [授权状态](LICENSE_STATUS.md)
 
-![V11 实际生成的公式预览](docs/benchmark-preview.png)
+## 安装与使用
 
-*从 V11 原始百公式文档中提取的第 015、043、083 条实际 PNG 预览，经缩放展示。对应公式同时含有可编辑 OLE 数据。*
-
-**直接体验：[下载 100 条科研公式 Word 测试文档](regression_assets/MathType_7_V11_Benchmark_100.docx)。** 在桌面 Word 中双击公式即可进行实机验证。
-
-## 快速开始
-
-需要 Python 3.10 或更新版本。建议安装提供 `latex`、`dvipng`、`amsmath`、`amssymb` 的 TeX 发行版，覆盖复杂公式预览。无 TeX 时会尝试 Matplotlib mathtext，但支持范围较窄。目前请从已审阅的 GitHub 源码安装，尚未发布到 PyPI。
+使用 Python 3.10 或更高版本，在虚拟环境中从 PyPI 安装。
 
 ```sh
-git clone https://github.com/waterboyNick/academic-mathtype-engine.git
-cd academic-mathtype-engine
-python -m pip install .
-academic-mathtype build examples/quickstart.json demo.docx
-academic-mathtype validate demo.docx --expected 2
+python -m pip install academic-mathtype-engine==1.0.0
+academic-mathtype doctor
 ```
 
-也可用 `python -m academic_mathtype` 调用命令行。JSON 输入为非空列表，每项包含唯一的 `id`、`label`、`latex` 和可选布尔字段 `inline`。默认不覆盖已有输出文件，需显式传入 `--overwrite`。
+使用 CLI 时，可将下面的 UTF-8 数组保存为 `input.json`。
 
 ```json
 [
-  {"id":"eq1","label":"分式","latex":"\\frac{x_i^2+1}{y_0}"},
-  {"id":"eq2","label":"行内变量","latex":"x+1","inline":true}
+  {"id":"eq1","label":"Quadratic fraction","latex":"\\frac{x_i^2+1}{y_0}"},
+  {"id":"eq2","label":"Inline variable","latex":"x+1","inline":true}
 ]
 ```
 
-## Python 接口
+```sh
+academic-mathtype build input.json demo.docx
+academic-mathtype validate demo.docx --expected 2
+```
+
+也可以直接运行以下 Python 示例。
 
 ```python
 from academic_mathtype import build_docx, compile_latex, pack_ole, validate_docx
 
-cases = [{"id": "eq1", "label": "分式", "latex": r"\frac{x_i^2+1}{y_0}"}]
+cases = [{"id": "q", "label": "归一化响应", "latex": r"\frac{x_i^2+1}{y_0}"},
+         {"id": "r", "label": "行内残差", "latex": "r=x-y", "inline": True}]
 build_docx(cases, "equations.docx")
-validate_docx("equations.docx", 1)
-payload = pack_ole(compile_latex(cases[0]["latex"]))
+validate_docx("equations.docx", len(cases))
+ole_bytes = pack_ole(compile_latex(cases[0]["latex"]))
 ```
 
-底层链路为 LaTeX → 数学语法树 → MTEF 5 → CFB/OLE → DOCX，独立生成 PNG 预览并关联到对象。核心引擎已冻结。高级 API 当前生成公式集合文档，完整论文写作、任意已有 Word 中的插入、公式交叉引用与排版由独立模块负责。
+CLI 输入为 UTF-8 JSON 数组，字段见示例。JSON 字符串中的 LaTeX 反斜杠写成 `\\`。每条公式须有唯一 ID。`--title` 设置标题，`--per-page` 设置每组公式数量；CLI 覆盖已有文件需显式传入 `--overwrite`。Python API 在临时文件通过验证后替换目标。也可用 `python -m academic_mathtype` 调用同一入口。
 
-## 实机验证与能力边界
+## 公式与预览
 
-| 验证项 | 结果 |
-| --- | --- |
-| V10 自动转换 | 用户实机反馈 13/13 |
-| V11 百公式压力测试 | 用户实机反馈 100/100（77 个独立、23 个行内） |
-| 黄金编码回归 | 29 条可逐字节复现 |
-| V11 原始公式对象 | 100 个 OLE 与 Equation Native 哈希 |
-| V12 论文样稿 | 用户确认公式部分可用 |
+支持部分希腊字母与数学符号、函数、上下标、分式、平方根、重音、向量、字体、围栏、矩阵、分段函数、积分、求和、连乘和下极限。大型算子的复合操作数请加花括号，例如 `\sum_{i=1}^{n}{a_i-b_i}`。当前边界包括单式 700 个词法单元、矩阵 12 × 12、原生表达式数据 1 MiB。任意宏、指定次数的根式及未列出的环境会触发错误。
 
-支持基本代数、部分希腊字母和数学符号、上下标、分式、平方根、矩阵、分段函数、括号、求和、积分、连乘、极限、粗体和重音符号。解析器对未支持语法报错，禁止静默回退到 OMML 或纯图片。当前限制包括 700 token、12×12 矩阵、原生数据流小于 4096 字节；不支持全部 LaTeX 语法。复杂大型算子请用花括号明确表达式范围。
+完整预览需要 TeX 环境提供 `latex`、`amsmath`、`amssymb` 和 `dvipng`。缺少命令时使用 Matplotlib mathtext，适用于较简单的公式。生成失败时查看错误中的公式 ID。使用 `doctor` 检查原生数据往返和 TeX 命令路径。未支持语法或预览失败会终止生成。
+
+## 验证与贡献
+
+历史回归覆盖八个冻结文件、29 组精确编码、100 个历史对象及其原生流哈希。新测试集含 105 个有效输入和 10 个应拒输入，另附逐式编辑记录表。新后端的 Word、MathType 版本范围以实际验收记录为准。[历史记录](VALIDATION.md) · [新验收材料](validation/) · [架构说明](ARCHITECTURE.md)
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install ".[test]"
 python -m unittest -v test_engine test_frozen test_document
-python engine.py cases.json full-demo.docx
+python -m unittest discover -s tests -v
+python -m unittest discover -s release -v
 ```
 
-GitHub Actions 检查 Python 运行、历史编码、OLE 结构、DOCX 生成和打包。真正的 MathType 双击、编辑和回存仍需要桌面实机验证。原始百公式的完整 LaTeX 输入清单未保留，现有 100 个二进制样本完整可核查，其中 29 条输入/编码配对能够重新生成。
-
-## ChatGPT 与 Codex
-
-Codex Skill 位于 `.agents/skills/academic-mathtype`。ChatGPT 便携 Skill 位于 `skills/chatgpt/academic-mathtype`。符合 Skill 功能资格的工作区可以上传；其他账户可把说明与源码或 wheel 一起附加到支持 Python 执行的聊天。详见 [Skill 安装和能力边界](docs/SKILLS.md)。
-
-## 维护和发布
-
-`v1.0.0-rc1` 标签保持不变；`FROZEN_SHA256.json` 保护原有八个冻结文件。新的编码功能须在独立分支验证。
-
-```sh
-python -m pip install build twine
-python -m build
-python -m twine check dist/*
-```
-
-包名 `academic-mathtype-engine`，Python 导入名 `academic_mathtype`，PEP 440 版本 `1.0.0rc1`。本地构建完成不等同于已发布 PyPI。公开分发授权仍待核查，见 [授权状态](LICENSE_STATUS.md) 和 [第三方来源](THIRD_PARTY_NOTICES.md)。未随仓库提供用户原始 Word 样本。本项目为独立的互操作工具，与 MathType 和 Microsoft Word 厂商无隶属关系。
-
-[更新记录](CHANGELOG.md)
+贡献代码时请提供最小 LaTeX 输入、预期数学结构及回归验证。请保留冻结清单与标签，避免提交私有稿件、用户配置和第三方模板。当前依赖范围见 `pyproject.toml`，历史复现版本见 `requirements.txt`。[Agent 使用说明](docs/SKILLS.md) · [源码审计](SOURCE_PROVENANCE.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [发行门禁](PYPI_RELEASE_READINESS.md)

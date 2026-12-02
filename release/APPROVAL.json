@@ -1,0 +1,124 @@
+{
+  "schema_version": 3,
+  "status": "APPROVED",
+  "project": "academic-mathtype-engine",
+  "version": "1.0.0",
+  "license_expression": "Apache-2.0",
+  "proposed_license_expression": "Apache-2.0",
+  "reviewer": "waterboyNick (project owner)",
+  "reviewed_on": "2026-12-02",
+  "rights": {
+    "native_shell": {
+      "status": "NOT_APPLICABLE",
+      "scope": "Extracted OLE shell and its native header/preferences",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "object_xml": {
+      "status": "NOT_APPLICABLE",
+      "scope": "Extracted Word object XML",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "local_profile": {
+      "status": "NOT_APPLICABLE",
+      "scope": "User sample extraction, persistence, settings inheritance and related CLI/API",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "upstream_expression": {
+      "status": "REVIEWED",
+      "scope": "All shipped Python modules compared with the identified upstream implementations.",
+      "conclusion": "No specific protected upstream implementation identified in the reviewed payload.",
+      "evidence": [
+        "SOURCE_PROVENANCE.md"
+      ]
+    },
+    "format_and_dependencies": {
+      "status": "REVIEWED",
+      "scope": "Protocol fields, glyph mappings, documentation and separately installed dependencies.",
+      "conclusion": "Technical references and dependency notices reviewed. No third-party program or font bundled.",
+      "evidence": [
+        "THIRD_PARTY_NOTICES.md",
+        "LICENSE_AUDIT.md"
+      ]
+    },
+    "original_code": {
+      "status": "CLEARED",
+      "scope": "Right to license the listed release sources and documentation, including applicable contributor rights.",
+      "conclusion": "Owner confirmed authority over the release sources and documentation and approved Apache-2.0.",
+      "evidence": [
+        "LICENSE_AUDIT.md",
+        "PYPI_RELEASE_READINESS.md"
+      ],
+      "confirmed_by": "waterboyNick (project owner)",
+      "decision_ref": "release/APPROVAL.json#/owner_decision"
+    },
+    "distribution": {
+      "status": "CLEARED",
+      "scope": "Authorization for the identified 1.0.0 source inventory and registry upload.",
+      "conclusion": "Owner authorized publication of academic-mathtype-engine 1.0.0 to PyPI.",
+      "evidence": [
+        "LICENSE_AUDIT.md",
+        "PYPI_RELEASE_READINESS.md"
+      ],
+      "confirmed_by": "waterboyNick (project owner)",
+      "decision_ref": "release/APPROVAL.json#/owner_decision"
+    }
+  },
+  "approved_files": {
+    "CHANGELOG.md": "c5fc7528bedd29f75726d2056e7036760c4ae6e2883e7001d4c6c70657b6d070",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE_STATUS.md": "c94905ff595d6573f642dd9cc352d79dc4e4fc541a8f6cc124db84d53833f3a6",
+    "MANIFEST.in": "ab2ae40832bc9ace851899dcfc2645a191304728fb51bff6bd2d8d2573887813",
+    "README.md": "da0b17e5f07c458e6e300d764b6bc60d971cf950a036f8b1057fc9696141fd31",
+    "README.zh-CN.md": "57231470effd1368f0e0854677fc669bdbecd0232daaffa2e48a4607ad93b39e",
+    "THIRD_PARTY_NOTICES.md": "75be0d663fdfba29f4888f39a6a69af8dc49cd866f103d075b3433a5ed3b2e7f",
+    "pyproject.toml": "8bbf4765345fa07ced183eacdc9f26b1e2fcd1987163f08997e6b264707f86c7",
+    "src/academic_mathtype/__init__.py": "993ca4492ad3126c293b6f848dcf4958206e46ed6184ddc8f3f48bc63a6c8fef",
+    "src/academic_mathtype/__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+    "src/academic_mathtype/cli.py": "24a75b564932ceb35219cf4b29d2668e8cc452924165c9ba13b080a59af2fc64",
+    "src/academic_mathtype/compound.py": "885fe283c6d4c119e825c2d80b81ec0294a591d256a81bb4043208cd0f2002bf",
+    "src/academic_mathtype/document.py": "f13a5b81874f710b6571d3053ec4ead5f9c569f799bb1658afeb3916205e42e0",
+    "src/academic_mathtype/formula.py": "8ac3b9f08c5a62d9757b59d7922e6c3bf5863b22468dd3fd3d09ee64098d3936",
+    "src/academic_mathtype/native.py": "f3155216626df9d36798c974af9b214896a30f304be63c227727182c95d2a270",
+    "src/academic_mathtype/opc.py": "20c13ee1dd5d7ceb77a09812f49d3528af827ddccb37a7e21fab3ad440ebf259",
+    "src/academic_mathtype/prefix.py": "2ee6a670a6337b345b9033736e0aed8eda6454300868b2d9ac229a4f72020626",
+    "src/academic_mathtype/records.py": "516450c647643f928f6b610ec40ae0c11f045c9d7530bf39496b1f73b2f25b80"
+  },
+  "desktop": {
+    "status": "MAINTAINER_REPORTED_WORD_ACCEPTANCE",
+    "feedback": "我已经完成检查了，Word 没问题。",
+    "accepted_version": "1.0.0.dev1",
+    "source_files_sha256": "d9a07ee4ac8ca0a14f07c9c2551fd798a24f514e686ab46607318f84f7f7786c",
+    "corpus_sha256": "4c6f98138729ee79134eea53e48f0ad12ec879c0deeb59a73dec64fabbcd06fc",
+    "accepted_docx_sha256": "bec9b50ad1aea5a47e3f7f7e120654d9b98d0117003a456085c84b9800ef9d3b",
+    "candidate_docx_sha256": "8dcc116144ce35e7e75b6f51b0bb07e3f8acaa83bfdb56f2ac6e0266f693bfcf",
+    "identical_parts": 227,
+    "ole_parts": 105,
+    "preview_parts": 105,
+    "sorted_part_digest": "e85cc8f60ccfebf943f10f90f4782908d4067a36eeae33efb2b22eb23f042d26",
+    "word_version": null,
+    "mathtype_version": null,
+    "evidence": [
+      "VALIDATION_REPORT.md",
+      "release/compare_desktop.py"
+    ]
+  },
+  "owner_decision": {
+    "source": "Direct owner instruction in the release conversation, 2026-12-02",
+    "statement": "我已审阅发行审批事项，确认具有本次发行范围内相关源码和文档的授权权利，批准采用 Apache-2.0 许可证，并正式授权将 academic-mathtype-engine 1.0.0 发布至 PyPI。"
+  }
+}

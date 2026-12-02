@@ -1,14 +1,12 @@
 ---
 name: academic-mathtype
-description: Create Word DOCX equation collections with editable MathType-compatible OLE objects from supported LaTeX, and check generated formula artifacts. Use when a user requests real MathType formulas in a scientific document.
+description: Build and check Word equation collections with embedded MathType-compatible objects from supported LaTeX.
 ---
 
-# Academic MathType for ChatGPT
+In a Python 3.10+ environment, install the release with `python -m pip install academic-mathtype-engine==1.0.0`. Check `academic-mathtype --version` and run `academic-mathtype doctor` before building the document.
 
-Use a Python-enabled execution environment and a reviewed academic-mathtype-engine source ZIP or installed wheel. If the engine or dependencies are missing and network access is unavailable, ask the user to attach them. Do not pretend the skill itself provides execution or connectivity.
+Preserve each formula's exact LaTeX, stable ID, label and inline/display placement. Save a UTF-8 JSON array following examples/quickstart.json. Run `academic-mathtype build input.json equations.docx` followed by `academic-mathtype validate equations.docx --expected N` with the exact count. For repeated work in Python, use `build_docx` and `validate_docx` from `academic_mathtype`.
 
-Preserve the user's math and notation. Prepare UTF-8 JSON: a nonempty list of objects with unique id, label, latex, and optional inline boolean. Check the repository examples and supported LaTeX dialect. Run academic-mathtype build input.json equations.docx followed by academic-mathtype validate equations.docx --expected N (replace N with the exact count). The source checkout also supports python engine.py input.json equations.docx and engine.validate_docx. Use trusted TeX/dvipng if available; fallback previews have limited coverage.
+Generation starts directly from the input LaTeX. Use the locally installed TeX tools for matrix and cases previews. Report any failure with its equation ID and preserve the mathematical input.
 
-If a formula fails, identify the equation and explain the unsupported syntax; do not silently fall back to OMML or an image-only equation. Keep the validated encoder and native assets unchanged. For full papers, use the document creation capability for scientific content and layout, and integrate the OLE objects only with a tested document builder. The standalone CLI creates an equation collection, not arbitrary manuscript conversion.
-
-Check the final DOCX object count, OLE streams, preview relationships and zero OMML. Visually review rendered pages when feasible. Return the actual created file. Clearly distinguish cloud structural tests from user-reported Windows MathType open/edit/save tests. New constructs are not certified merely because a preview renders. Editing requires compatible activated desktop MathType. Consult the source repository's LICENSE_STATUS.md for redistribution constraints.
+Return the generated DOCX and its structural verification result. Record real desktop editing only when the six steps in validation/README.md have been performed. The maintainer reported successful Windows Word inspection of the reference document. Cite VALIDATION_REPORT.md for the exact scope. Follow LICENSE_STATUS.md for redistribution. Manuscript feature integration is documented in ARCHITECTURE.md.

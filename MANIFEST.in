@@ -1,5 +1,10 @@
-include README.md README.zh-CN.md THIRD_PARTY_NOTICES.md LICENSE_STATUS.md CHANGELOG.md
-include engine.py cli.py __init__.py __main__.py
-include assets/native_shell.bin assets/object.xml
-exclude test_engine.py test_frozen.py test_document.py
-prune regression_assets
+# Start with an empty sdist inventory, including on a setuptools-scm checkout.
+global-exclude *
+include LICENSE
+include README.md README.zh-CN.md LICENSE_STATUS.md THIRD_PARTY_NOTICES.md CHANGELOG.md
+include pyproject.toml MANIFEST.in
+include src/academic_mathtype/__init__.py src/academic_mathtype/__main__.py
+include src/academic_mathtype/cli.py src/academic_mathtype/formula.py src/academic_mathtype/records.py
+include src/academic_mathtype/compound.py src/academic_mathtype/native.py
+include src/academic_mathtype/document.py src/academic_mathtype/opc.py src/academic_mathtype/prefix.py
+recursive-include src/academic_mathtype_engine.egg-info *.txt PKG-INFO
