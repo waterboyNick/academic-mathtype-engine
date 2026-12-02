@@ -1,60 +1,101 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "BLOCKED",
   "project": "academic-mathtype-engine",
-  "version": "1.0.0.dev1",
+  "version": "1.0.0",
   "license_expression": null,
+  "proposed_license_expression": "Apache-2.0",
   "reviewer": null,
   "reviewed_on": null,
   "rights": {
-    "original_code": {
-      "status": "PENDING",
-      "evidence": [],
-      "note": "Confirm rightsholder(s) and selected license."
-    },
-    "docx_equation": {
-      "status": "PENDING",
-      "evidence": [],
-      "note": "Identify actual upstream revision, license then, copied expression and required notices."
-    },
-    "latextomathtype": {
-      "status": "PENDING",
-      "evidence": [],
-      "note": "Identify actual revision and distinguish protocol facts from protected expression; obtain permission or replace any uncleared expression."
-    },
     "native_shell": {
-      "status": "PENDING",
-      "evidence": [],
-      "note": "Review exclusion of the historical shell and rights in generated native metadata and optional local sample processing."
+      "status": "NOT_APPLICABLE",
+      "scope": "Extracted OLE shell and its native header/preferences",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
     },
     "object_xml": {
-      "status": "PENDING",
-      "evidence": [],
-      "note": "Review independent XML construction and verify exclusion of the historical template."
+      "status": "NOT_APPLICABLE",
+      "scope": "Extracted Word object XML",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
     },
-    "dependencies": {
+    "local_profile": {
+      "status": "NOT_APPLICABLE",
+      "scope": "User sample extraction, persistence, settings inheritance and related CLI/API",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "upstream_expression": {
+      "status": "REVIEWED",
+      "scope": "All shipped Python modules compared with the identified upstream implementations.",
+      "conclusion": "No specific protected upstream implementation identified in the reviewed payload.",
+      "evidence": [
+        "SOURCE_PROVENANCE.md"
+      ]
+    },
+    "format_and_dependencies": {
+      "status": "REVIEWED",
+      "scope": "Protocol fields, glyph mappings, documentation and separately installed dependencies.",
+      "conclusion": "Technical references and dependency notices reviewed. No third-party program or font bundled.",
+      "evidence": [
+        "THIRD_PARTY_NOTICES.md",
+        "LICENSE_AUDIT.md"
+      ]
+    },
+    "original_code": {
       "status": "PENDING",
-      "evidence": [],
-      "note": "Confirm dependency notices and that no third-party runtime files are bundled."
+      "scope": "Right to license the listed release sources and documentation, including applicable contributor rights.",
+      "conclusion": "Owner confirmation and Apache-2.0 selection outstanding.",
+      "evidence": [
+        "LICENSE_AUDIT.md",
+        "PYPI_RELEASE_READINESS.md"
+      ],
+      "confirmed_by": null,
+      "decision_ref": null
     },
     "distribution": {
       "status": "PENDING",
-      "evidence": [],
-      "note": "Review package name, trademark wording, approved license scope and exact files to distribute."
-    },
-    "local_profile": {
-      "status": "PENDING",
-      "evidence": [],
-      "note": "Review permitted local transformation and retention of selected compatibility data, terms by version, and user documentation."
+      "scope": "Authorization for the identified 1.0.0 source inventory and registry upload.",
+      "conclusion": "Owner release decision outstanding.",
+      "evidence": [
+        "LICENSE_AUDIT.md",
+        "PYPI_RELEASE_READINESS.md"
+      ],
+      "confirmed_by": null,
+      "decision_ref": null
     }
   },
   "approved_files": {},
   "desktop": {
-    "status": "PENDING_DESKTOP_VALIDATION",
-    "evidence": [],
+    "status": "MAINTAINER_REPORTED_WORD_ACCEPTANCE",
+    "feedback": "我已经完成检查了，Word 没问题。",
+    "accepted_version": "1.0.0.dev1",
+    "source_files_sha256": "d9a07ee4ac8ca0a14f07c9c2551fd798a24f514e686ab46607318f84f7f7786c",
+    "corpus_sha256": "4c6f98138729ee79134eea53e48f0ad12ec879c0deeb59a73dec64fabbcd06fc",
+    "accepted_docx_sha256": "bec9b50ad1aea5a47e3f7f7e120654d9b98d0117003a456085c84b9800ef9d3b",
+    "candidate_docx_sha256": "8dcc116144ce35e7e75b6f51b0bb07e3f8acaa83bfdb56f2ac6e0266f693bfcf",
+    "identical_parts": 227,
+    "ole_parts": 105,
+    "preview_parts": 105,
+    "sorted_part_digest": "e85cc8f60ccfebf943f10f90f4782908d4067a36eeae33efb2b22eb23f042d26",
     "word_version": null,
     "mathtype_version": null,
-    "source_files_sha256": null,
-    "corpus_sha256": null
+    "evidence": [
+      "VALIDATION_REPORT.md",
+      "release/compare_desktop.py"
+    ]
   }
 }

@@ -2,7 +2,7 @@
 
 Generate a Word equation collection from LaTeX on Linux, macOS or Windows. Each equation has its own embedded `Equation.DSMT4` OLE object and associated PNG preview. The independent backend constructs both parts locally. Word and MathType are required on the editing workstation only.
 
-This branch contains the **1.0.0.dev1 research build**. Windows Word/MathType editing of its new objects and public distribution rights are pending. The reported 100/100 desktop result applies to the frozen V11 writer. [中文](README.zh-CN.md) · [Verification](VALIDATION_REPORT.md) · [Licensing](LICENSE_STATUS.md)
+**Version 1.0.0 is under owner review for publication.** The maintainer checked the delivered 105-equation document in Windows Word and reported that it worked. For the same inputs, the release writer reproduces all 227 document parts byte for byte. The exact desktop builds and per-equation editing observations were not reported. [中文](README.zh-CN.md) · [Verification](VALIDATION_REPORT.md) · [Licensing](LICENSE_STATUS.md)
 
 ## Install and generate
 
@@ -35,22 +35,9 @@ The grammar covers Latin and selected Greek symbols, functions, scripts, fractio
 
 Install TeX providing `latex`, `amsmath`, `amssymb` and `dvipng` for the full preview set. With these commands missing, Matplotlib mathtext can render simpler previews. An unavailable preview or unsupported expression aborts the build. Read the diagnostic for the equation ID. Run `doctor` to check the native round trip and whether the TeX commands are discoverable on PATH.
 
-## Workstation-specific settings
-
-The default backend runs immediately after installation. To test settings from a specific MathType installation, create a DOCX containing one simple MathType equation such as *x*. Supply a sample whose use is permitted under your applicable terms.
-
-```sh
-academic-mathtype init --sample sample.docx --profile office7
-academic-mathtype doctor --profile office7
-academic-mathtype build examples/quickstart.json local.docx --profile office7
-academic-mathtype reset --profile office7
-```
-
-Initialization stores validated MTEF setup data in a local user profile. Each command accepts `--config-dir` when it uses profiles. Reinitializing a name replaces its settings. A missing, damaged or unsupported profile raises an error. Keep samples and settings on the authorized device. See [asset provenance](ASSET_PROVENANCE.md).
-
 ## Verification and contribution
 
-The frozen tests verify eight files, 29 exact MTEF bodies and 100 historical OLE/native hashes. Use the new independent corpus for desktop acceptance. Its checklist records preview, activation, mathematical content, edit, save and reopen for each equation. A licensed compatible desktop Word and MathType installation is required. Exact versions verified for this branch will be recorded with the returned checklist. [Historical record](VALIDATION.md) · [Acceptance materials](validation/) · [Architecture](ARCHITECTURE.md)
+The frozen tests verify eight files, 29 exact MTEF bodies and 100 historical OLE/native hashes. The independent corpus includes 105 accepted inputs and 10 rejection cases. The checklist can record separate editing observations for specific desktop builds. [Historical record](VALIDATION.md) · [Acceptance materials](validation/) · [Architecture](ARCHITECTURE.md)
 
 ```sh
 python -m pip install ".[test]"

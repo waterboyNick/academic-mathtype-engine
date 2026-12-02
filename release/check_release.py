@@ -14,11 +14,14 @@ import tarfile
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-REQUIRED_RIGHTS = {"original_code", "docx_equation", "latextomathtype", "native_shell",
-                   "object_xml", "local_profile", "dependencies", "distribution"}
+# Only the three physically excluded categories can be inapplicable.
+EXCLUDED = {"native_shell", "object_xml", "local_profile"}
+REVIEWED = {"upstream_expression", "format_and_dependencies"}
+OWNER_DECISIONS = {"original_code", "distribution"}
+APACHE_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 PACKAGE_FILES = {f"src/academic_mathtype/{name}.py" for name in (
     "__init__", "__main__", "cli", "formula", "records", "compound", "native",
-    "document", "opc", "profiles",
+    "document", "opc", "prefix",
 )}
 DESKTOP_INPUT = "validation/independent.json"
 NOTICES = {"THIRD_PARTY_NOTICES.md", "LICENSE_STATUS.md"}
@@ -73,28 +76,51 @@ def has_evidence(item):
     return isinstance(refs, list) and bool(refs) and all(isinstance(ref, str) and ref.strip() for ref in refs)
 
 
-def check_rights(record, root=ROOT):
-    require(record.get("schema_version") == 2, "Unknown approval schema")
-    require(record.get("project") == "academic-mathtype-engine", "Unexpected project")
+def check_scope(record):
+    require(record.get("schema_version") == 3, "Unknown approval schema")
+    require(record.get("project") == "academic-mathtype-engine" and record.get("version") == "1.0.0",
+            "Unexpected project/version")
     rights = record.get("rights", {})
-    require(set(rights) == REQUIRED_RIGHTS, "Incomplete rights register")
-    pending = [k for k, v in rights.items() if v.get("status") != "CLEARED" or not has_evidence(v)]
-    require(not pending, "Rights unresolved: " + ", ".join(sorted(pending)))
-    require(record.get("status") == "APPROVED", "Release not approved")
-    require(record.get("reviewer") and record.get("reviewed_on") and record.get("license_expression"),
-            "Missing owner review/license")
+    require(set(rights) == EXCLUDED | REVIEWED | OWNER_DECISIONS, "Incomplete rights register")
+    for key, item in rights.items():
+        require(item.get("scope") and item.get("conclusion") and has_evidence(item),
+                "Missing review evidence: " + key)
+        if key in EXCLUDED:
+            require(item.get("status") == "NOT_APPLICABLE", "Exclusion not substantiated: " + key)
+        elif key in REVIEWED:
+            require(item.get("status") == "REVIEWED", "Missing technical review: " + key)
+        else:
+            require(item.get("status") in ("PENDING", "CLEARED"), "Invalid owner decision: " + key)
+
+
+def check_desktop(record, files, root):
+    desktop = record.get("desktop", {})
+    require(desktop.get("status") == "MAINTAINER_REPORTED_WORD_ACCEPTANCE"
+            and desktop.get("feedback") and has_evidence(desktop)
+            and desktop.get("accepted_docx_sha256") ==
+            "bec9b50ad1aea5a47e3f7f7e120654d9b98d0117003a456085c84b9800ef9d3b"
+            and desktop.get("sorted_part_digest") ==
+            "e85cc8f60ccfebf943f10f90f4782908d4067a36eeae33efb2b22eb23f042d26"
+            and desktop.get("source_files_sha256") == runtime_digest(files)
+            and desktop.get("corpus_sha256") == digest((root / DESKTOP_INPUT).read_bytes()),
+            "Missing desktop acceptance or equivalence for this runtime/corpus")
+
+
+def check_rights(record, root=ROOT):
+    check_scope(record)
+    for key in sorted(OWNER_DECISIONS):
+        item = record["rights"][key]
+        require(item["status"] == "CLEARED" and item.get("confirmed_by") and item.get("decision_ref"),
+                "Owner confirmation required: " + key)
+    require(record.get("status") == "APPROVED" and record.get("reviewer") and record.get("reviewed_on"),
+            "Missing final owner approval")
     date.fromisoformat(record["reviewed_on"])
-    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", record["version"]),
-            "Only an owner-approved final version may publish")
+    require(record.get("license_expression") == "Apache-2.0", "Missing approved Apache-2.0 selection")
     files = record.get("approved_files", {})
     require(set(files) == SOURCE_FILES | {"LICENSE"}, "Incomplete or unexpected approved source inventory")
     require(files == source_hashes(root, files), "Approved file changed")
-    desktop = record.get("desktop", {})
-    require(desktop.get("status") == "PASSED" and has_evidence(desktop)
-            and desktop.get("word_version") and desktop.get("mathtype_version")
-            and desktop.get("source_files_sha256") == runtime_digest(files)
-            and desktop.get("corpus_sha256") == source_hashes(root, [DESKTOP_INPUT])[DESKTOP_INPUT],
-            "Missing desktop acceptance for this exact runtime and corpus")
+    require(files["LICENSE"] == APACHE_SHA256, "Apache license text mismatch")
+    check_desktop(record, files, root)
     return files
 
 
@@ -294,6 +320,9 @@ def main():
         else:
             names = SOURCE_FILES | ({"LICENSE"} if (ROOT / "LICENSE").is_file() else set())
             approved = source_hashes(ROOT, names)
+        check_scope(record)
+        if args.command == "inventory":
+            check_desktop(record, approved, ROOT)
         if args.command == "source-digests":
             print(json.dumps({"files": approved, "runtime_sha256": runtime_digest(approved),
                               "corpus_sha256": source_hashes(ROOT, [DESKTOP_INPUT])[DESKTOP_INPUT]}, indent=2))

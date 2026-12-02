@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 import olefile
 
 from academic_mathtype import build_docx, compile_latex, validate_docx
-from academic_mathtype.profiles import parse_prefix
+from academic_mathtype.prefix import parse_prefix
 
 CORPUS = Path(__file__).with_name("independent.json")
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"

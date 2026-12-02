@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — owner review
+
+- Ship the independent generator with build, validate and doctor. Keep sample-derived settings outside the release.
+- Bind the maintainer’s Windows Word report to the delivered document and compare all its OPC parts with the candidate output.
+- Scope owner approval and package inspection to the exact distribution payload.
+
 ## 1.0.0.dev1 — independent writer research branch
 
 - Generate the MTEF header, CFB storage and Word object markup from format fields. The installed package excludes the frozen engine, extracted templates and historical regression documents.

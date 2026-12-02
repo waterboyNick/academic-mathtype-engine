@@ -1,4 +1,6 @@
-# Independent review of the release gates
+# Historical independent review of the development release gates
+
+This record applies to the 1.0.0.dev1 gate. The [1.0.0 procedure](../PYPI_RELEASE_READINESS.md) and schema 3 ledger supersede it.
 
 A separate review agent inspected the research branch's release ledger, archive checker, installation smoke tests, CI and Trusted Publishing workflow. The review began at release-engineering commit `5b93094` and the positive-path build was repeated after `10a17b2` and `0a58fee`. All experiments used local temporary directories. No dispatch, deployment, package registration, rights approval or desktop acceptance was performed.
 

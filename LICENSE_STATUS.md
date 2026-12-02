@@ -1,7 +1,5 @@
-# Licensing status
+# License scope for the 1.0.0 distribution
 
-The package's public release is blocked pending a rights decision for the candidate files. No project-wide open-source license or SPDX expression has been approved. [Approval ledger](release/APPROVAL.json) · [License recommendation and owner inquiries](LICENSE_AUDIT.md)
+The owner is reviewing Apache-2.0 for the ten Python modules in the source distribution and its project-authored packaging and documentation. The technical review found no specific upstream program text requiring a separate license for this payload. The scope is the exact source inventory recorded for the release. The public candidate branch makes no license grant pending the owner's decision. A future approval covers only the identified files.
 
-The published docx-equation 0.3.0 source and license were verified as MIT in both PyPI archives. Later Git revisions declare AGPL-3.0-only. The latextomathtype README formerly mentioned MIT and that statement was removed in April 2026. The precise revisions consulted by the historical project and whether any protected upstream expression survives remain unknown. [Source-level evidence](SOURCE_PROVENANCE.md)
-
-The two extracted templates and the historical V11 document retain material from a native MathType sample. The frozen tag, generated document and local user profiles have distinct provenance from the new writer source. Package archives must exclude the templates, benchmark, private data and user profiles. Local packaging, structural tests and historical desktop evidence do not authorize public distribution. [Asset evidence](ASSET_PROVENANCE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The frozen root engine, extracted shell and object XML, historical Word documents, and the optional local settings feature are outside that inventory. Existing copies in repository history have their own status. Word and MathType are third-party products. This independent project describes use with their file formats. [Audit](LICENSE_AUDIT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

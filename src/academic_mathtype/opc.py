@@ -158,7 +158,7 @@ def _content_types(archive):
     return resolve
 
 
-def equation_parts(archive, expected, *, sample=False):
+def equation_parts(archive, expected):
     """Yield the validated embedding and preview part names in document order."""
     root_rels = _relationships(archive, "_rels/.rels")
     offices = [r for r in root_rels.values() if r.get("Type") == f"{R}/officeDocument"]
@@ -169,7 +169,7 @@ def equation_parts(archive, expected, *, sample=False):
     if content_type(main) != DOCUMENT_TYPE:
         raise ValueError("Expected a DOCX main document part")
     root = _xml(archive, main, tag(W, "document"))
-    if not sample and next(root.iter(tag(M, "oMath"), tag(M, "oMathPara")), None) is not None:
+    if next(root.iter(tag(M, "oMath"), tag(M, "oMathPara")), None) is not None:
         raise ValueError("Unexpected native Word math in equation collection")
     objects = list(root.iter(tag(O, "OLEObject")))
     if len(objects) != expected:
@@ -200,15 +200,6 @@ def equation_parts(archive, expected, *, sample=False):
             raise ValueError(f"Duplicate or incorrectly typed embedding: {embedded}")
         embeddings.add(embedded)
         media_type = content_type(preview)
-        if not (media_type.startswith("image/") if sample else media_type == "image/png"):
+        if media_type != "image/png":
             raise ValueError(f"Invalid preview content type: {preview}")
         yield embedded, preview
-
-
-def read_sample_object(path):
-    """Read a single explicitly supplied Word equation; previews are never executed."""
-    with open_package(path) as archive:
-        (native, preview), = equation_parts(archive, 1, sample=True)
-        if not _read(archive, preview):
-            raise ValueError("Empty preview in sample")
-        return _read(archive, native)

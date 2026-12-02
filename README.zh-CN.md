@@ -2,7 +2,7 @@
 
 在 Linux、macOS 或 Windows 上将 LaTeX 公式集合写入 Word。每条公式都含有一个 `Equation.DSMT4` 嵌入对象和与之关联的 PNG 预览。生成端使用 Python，编辑端需要兼容并已激活的桌面版 Word 和 MathType。
 
-本分支的开发版本为 **1.0.0.dev1**。新对象的 Windows 实机编辑验收和公开发行授权仍待完成。历史 V11 的 100/100 为作者对冻结版本的实测反馈。[English](README.md) · [验证报告](VALIDATION_REPORT.md) · [授权状态](LICENSE_STATUS.md)
+**1.0.0 正在等待所有者批准发行。** 作者已在 Windows Word 检查上轮交付的 105 式文档，反馈“我已经完成检查了，Word 没问题。”相同输入下，本版生成的 227 个文档部件与该文件逐字节一致。具体桌面版本及逐式编辑结果未单独报告。[English](README.md) · [验证报告](VALIDATION_REPORT.md) · [授权状态](LICENSE_STATUS.md)
 
 ## 安装与使用
 
@@ -35,22 +35,9 @@ CLI 输入为 UTF-8 JSON 数组，字段见示例。JSON 字符串中的 LaTeX �
 
 完整预览需要 TeX 环境提供 `latex`、`amsmath`、`amssymb` 和 `dvipng`。缺少命令时使用 Matplotlib mathtext，适用于较简单的公式。生成失败时查看错误中的公式 ID。使用 `doctor` 检查原生数据往返和 TeX 命令路径。未支持语法或预览失败会终止生成。
 
-## 本地兼容配置
-
-默认独立后端安装后即可使用。如需测试指定 MathType 环境的字体和首选项，可在适用条款允许的情况下，新建仅含一个简单 MathType 公式（例如 *x*）的 DOCX，在本机执行以下命令。
-
-```sh
-academic-mathtype init --sample sample.docx --profile office7
-academic-mathtype doctor --profile office7
-academic-mathtype build examples/quickstart.json local.docx --profile office7
-academic-mathtype reset --profile office7
-```
-
-同名初始化会替换旧设置。本地用户目录只保存经校验的 MTEF 初始化数据，支持使用 `--config-dir` 指定目录。配置损坏、版本不兼容或指定名称缺失时会报错。样本和配置请保存在获准的设备上。[资产来源审计](ASSET_PROVENANCE.md)
-
 ## 验证与贡献
 
-历史回归覆盖八个冻结文件、29 组精确编码、100 个历史对象及其原生流哈希。新测试集逐条记录预览、双击启动、数学语义、修改、回存和重新打开。新后端的 Word、MathType 版本范围以实际验收记录为准。[历史记录](VALIDATION.md) · [新验收材料](validation/) · [架构说明](ARCHITECTURE.md)
+历史回归覆盖八个冻结文件、29 组精确编码、100 个历史对象及其原生流哈希。新测试集含 105 个有效输入和 10 个应拒输入，另附逐式编辑记录表。新后端的 Word、MathType 版本范围以实际验收记录为准。[历史记录](VALIDATION.md) · [新验收材料](validation/) · [架构说明](ARCHITECTURE.md)
 
 ```sh
 python -m pip install ".[test]"

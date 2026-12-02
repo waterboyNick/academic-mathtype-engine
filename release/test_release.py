@@ -2,6 +2,7 @@ import tarfile
 import io
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from zipfile import ZipFile
 from check_release import check_rights, load_approval, read_archive, check_metadata, digest, check_archive, SOURCE_FILES, runtime_digest, DESKTOP_INPUT
@@ -9,8 +10,8 @@ from check_release import check_rights, load_approval, read_archive, check_metad
 class ReleaseTests(unittest.TestCase):
     def test_pending_review_blocks(self):
         record = load_approval()
-        record["rights"]["native_shell"]["status"] = "PENDING"
-        with self.assertRaisesRegex(ValueError, "Rights unresolved"):
+        record["rights"]["original_code"]["status"] = "PENDING"
+        with self.assertRaisesRegex(ValueError, "Owner confirmation required"):
             check_rights(record)
 
     def test_missing_review_scope_blocks(self):
@@ -61,7 +62,7 @@ class ReleaseTests(unittest.TestCase):
         record = load_approval()
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / f"academic_mathtype_engine-{record['version']}-py3-none-any.whl"
-            for name in ("assets/native_shell.bin", "assets/object.xml", "engine.py"):
+            for name in ("assets/native_shell.bin", "assets/object.xml", "engine.py", "profiles.py"):
                 with self.subTest(name=name):
                     with ZipFile(path, "w") as z:
                         z.writestr("academic_mathtype/" + name, b"fixture")
@@ -74,7 +75,7 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / (stem + ".tar.gz")
             for name in ("assets/native_shell.bin", "assets/object.xml", "regression_assets/benchmark.docx",
-                         "src/academic_mathtype/engine.py", "setup.py"):
+                         "src/academic_mathtype/engine.py", "src/academic_mathtype/profiles.py", "setup.py"):
                 with self.subTest(name=name):
                     with tarfile.open(path, "w:gz") as t:
                         info = tarfile.TarInfo(stem + "/" + name)
@@ -93,16 +94,22 @@ class ReleaseTests(unittest.TestCase):
                 files[name] = digest(b"test fixture")
             (root / DESKTOP_INPUT).parent.mkdir(parents=True)
             (root / DESKTOP_INPUT).write_bytes(b"fixture corpus")
-            record.update(version="1.0.0", status="APPROVED", license_expression="MIT", reviewer="fixture",
+            record.update(status="APPROVED", license_expression="Apache-2.0", reviewer="fixture",
                           reviewed_on="2000-01-01", approved_files=files)
-            for right in record["rights"].values():
-                right.update(status="CLEARED", evidence=["fixture"])
-            with self.assertRaisesRegex(ValueError, "desktop acceptance"):
+            for key in ("distribution", "original_code"):
+                record["rights"][key].update(status="CLEARED", confirmed_by="fixture", decision_ref="fixture")
+            with self.assertRaisesRegex(ValueError, "license text"):
                 check_rights(record, root)
-            record["desktop"].update(status="PASSED", evidence=["fixture"], word_version="example",
-                                     mathtype_version="example", source_files_sha256=runtime_digest(files),
-                                     corpus_sha256=digest(b"fixture corpus"))
-            self.assertEqual(check_rights(record, root), files)
+            with patch("check_release.APACHE_SHA256", files["LICENSE"]):
+                with self.assertRaisesRegex(ValueError, "desktop acceptance"):
+                    check_rights(record, root)
+                record["desktop"].update(source_files_sha256=runtime_digest(files),
+                                         corpus_sha256=digest(b"fixture corpus"))
+                self.assertEqual(check_rights(record, root), files)
+                record["rights"]["original_code"]["status"] = "NOT_APPLICABLE"
+                with self.assertRaisesRegex(ValueError, "Invalid owner"):
+                    check_rights(record, root)
+                record["rights"]["original_code"]["status"] = "CLEARED"
             (root / "src/academic_mathtype/native.py").write_bytes(b"changed fixture")
             with self.assertRaisesRegex(ValueError, "Approved file changed"):
                 check_rights(record, root)

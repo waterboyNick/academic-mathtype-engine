@@ -12,7 +12,7 @@ from lxml import etree as ET
 from academic_mathtype import UnsupportedFormula, build_docx, compile_latex, validate_docx
 from academic_mathtype.document import _preview
 from academic_mathtype.native import read_body
-from academic_mathtype.opc import M, O, R, V, W, equation_parts, open_package, read_sample_object, tag
+from academic_mathtype.opc import M, O, R, V, W, equation_parts, open_package, tag
 
 
 CASES = [
@@ -61,7 +61,7 @@ class DocumentBackendTests(unittest.TestCase):
                 self.assertIn("pt", shape.get("style"))
                 self.assertGreater(int(obj.get(tag(W, "dyaOrig"))), 0)
         with self.assertRaisesRegex(ValueError, "Expected 1"):
-            read_sample_object(self.original)
+            validate_docx(self.original, 1)
 
     def test_mathtext_uses_the_encoded_symbol_and_fence(self):
         with patch("academic_mathtype.document.shutil.which", return_value=None):
@@ -129,7 +129,9 @@ class DocumentBackendTests(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=2) as pool:
                 paths = list(pool.map(lambda case: build_docx([case], target), CASES))
         self.assertEqual(paths, [target, target])
-        self.assertIn(read_body(read_sample_object(target)), [compile_latex(c["latex"]) for c in CASES])
+        with open_package(target) as archive:
+            (embedded, _), = equation_parts(archive, 1)
+            self.assertIn(read_body(archive.read(embedded)), [compile_latex(c["latex"]) for c in CASES])
 
     def test_refuse_duplicate_case_identifiers(self):
         with self.assertRaisesRegex(ValueError, "duplicate id"):

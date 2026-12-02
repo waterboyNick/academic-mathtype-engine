@@ -5,6 +5,7 @@ import sys
 from uuid import UUID
 
 from .compound import read_compound, write_compound
+from .prefix import parse_prefix
 
 CLSID = UUID("0002ce03-0000-0000-c000-000000000046")
 NATIVE = "Equation Native"
@@ -127,17 +128,12 @@ def _clipboard_format():
     return 0xC000
 
 
-def pack_ole(body, *, profile=None, inline=False):
+def pack_ole(body, *, inline=False):
     """Package compiled expression records as native MTEF inside CFB/OLE."""
     if not isinstance(body, bytes) or len(body) > MAX_BODY:
         raise ValueError("Expected at most 1 MiB of compiled MTEF records")
     _inspect_records(body)
-    definitions = DEFAULT_DEFINITIONS if profile is None else profile.definitions
-    mtef = _header(inline) + definitions + FULL_LINE + body + bytes(2)
-    if profile is not None:
-        from .profiles import parse_prefix
-        if parse_prefix(mtef) != len(_header(inline)) + len(definitions):
-            raise ValueError("Invalid local MTEF definitions")
+    mtef = _header(inline) + DEFAULT_DEFINITIONS + FULL_LINE + body + bytes(2)
     header = HEADER.pack(HEADER.size, 0x00020000, _clipboard_format(), len(mtef), 0, 0, 0, 0)
     streams = {
         "\x01Ole": struct.pack("<5I", 0x02000001, 0, 0, 0, 0),
@@ -202,7 +198,6 @@ def _check_compobj(data):
 
 
 def _extract(blob):
-    from .profiles import parse_prefix
     streams = read_streams(blob)
     ole = streams.get("\x01Ole", b"")
     if len(ole) != 20:

@@ -13,21 +13,19 @@ API_SMOKE = r'''
 from pathlib import Path
 import sys
 import academic_mathtype as ame
-from academic_mathtype.profiles import init_profile, load_profile
+from importlib.metadata import version
+from importlib.util import find_spec
 
 package = Path(ame.__file__).resolve().parent
 assert package.is_relative_to(Path(sys.prefix).resolve()), package
 assert not (package / 'assets').exists()
 body = ame.compile_latex(r'\frac{x_1}{y}')
 assert len(body) and ame.pack_ole(body).startswith(bytes.fromhex('d0cf11e0a1b11ae1'))
-sample = Path('样本.docx')
-assert ame.validate_docx(sample, 1)
-config = Path('config')
-init_profile(sample, 'installed', config_dir=config)
-profile = load_profile('installed', config_dir=config)
-ame.build_docx([{'id':'row2', 'label':'Local profile', 'latex':'x+2', 'inline':True}],
-               'profile.docx', profile=profile)
-assert ame.validate_docx('profile.docx', 1)
+assert ame.__version__ == version("academic-mathtype-engine") == "1.0.0"
+assert find_spec("academic_mathtype.profiles") is None
+assert ame.validate_docx("output.docx", 2)
+ame.build_docx([{"id": "i", "label": "Inline", "latex": "x+1", "inline": True}], "样本.docx")
+assert ame.validate_docx("样本.docx", 1)
 print('Installed', ame.__version__, 'at', package)
 '''
 
@@ -58,15 +56,11 @@ def main():
             run([python, "-I", "-m", "pip", "check"])
             run([cli, "--version"])
             run([cli, "doctor"])
-            (job / "input.json").write_text(json.dumps([{"id": "row1", "label": "Sample", "latex": "x+1"}]), encoding="utf-8")
-            run([cli, "build", "input.json", "样本.docx"])
-            run([cli, "validate", "样本.docx", "--expected", "1"])
-            settings = ["--profile", "cli-check", "--config-dir", str(job / "cli-config")]
-            run([cli, "init", "--sample", "样本.docx", *settings])
-            run([cli, "doctor", *settings])
-            run([cli, "build", "input.json", "local.docx", *settings])
-            run([cli, "validate", "local.docx", "--expected", "1"])
-            run([cli, "reset", *settings])
+            examples = [{"id": "1", "label": "Display", "latex": r"\frac{x_i}{2}"},
+                        {"id": "2", "label": "Inline", "latex": "x+1", "inline": True}]
+            (job / "examples.json").write_text(json.dumps(examples), encoding="utf-8")
+            run([cli, "build", "examples.json", "output.docx"])
+            run([cli, "validate", "output.docx", "--expected", "2"])
             run([python, "-I", "-c", API_SMOKE])
 
 

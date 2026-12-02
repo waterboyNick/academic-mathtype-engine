@@ -167,7 +167,7 @@ def validate_docx(path, expected):
     return True
 
 
-def build_docx(cases, out, title="MathType equation collection", per_page=5, *, profile=None):
+def build_docx(cases, out, title="MathType equation collection", per_page=5):
     """Compile a collection atomically. Return its path after structural validation."""
     if type(per_page) is not int or per_page <= 0:
         raise ValueError("per_page must be a positive integer")
@@ -195,7 +195,7 @@ def build_docx(cases, out, title="MathType equation collection", per_page=5, *, 
         seen.add(case_id)
         try:
             body = compile_latex(case["latex"])
-            embedded = pack_ole(body, profile=profile, inline=inline)
+            embedded = pack_ole(body, inline=inline)
             preview, size = _preview(case["latex"], inline)
         except (UnsupportedFormula, subprocess.TimeoutExpired) as exc:
             raise UnsupportedFormula(f"Case {case_id}: {exc}") from exc

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-mathtype-engine"
-version = "1.0.0.dev1"
+version = "1.0.0"
 description = "Generate embedded MathType-compatible equation objects in Word documents from LaTeX"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,7 +16,7 @@ dependencies = [
 ]
 # An SPDX license expression and LICENSE require a documented owner decision.
 license-files = ["LICENSE_STATUS.md", "THIRD_PARTY_NOTICES.md"]
-classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering", "Operating System :: OS Independent"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Scientific/Engineering", "Operating System :: OS Independent"]
 
 [project.optional-dependencies]
 test = ["olefile>=0.47,<1", "tomli>=2; python_version < '3.11'"]

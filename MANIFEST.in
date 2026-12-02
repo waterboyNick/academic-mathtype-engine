@@ -5,5 +5,5 @@ include pyproject.toml MANIFEST.in
 include src/academic_mathtype/__init__.py src/academic_mathtype/__main__.py
 include src/academic_mathtype/cli.py src/academic_mathtype/formula.py src/academic_mathtype/records.py
 include src/academic_mathtype/compound.py src/academic_mathtype/native.py
-include src/academic_mathtype/document.py src/academic_mathtype/opc.py src/academic_mathtype/profiles.py
+include src/academic_mathtype/document.py src/academic_mathtype/opc.py src/academic_mathtype/prefix.py
 recursive-include src/academic_mathtype_engine.egg-info *.txt PKG-INFO
