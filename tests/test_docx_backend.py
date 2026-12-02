@@ -10,6 +10,7 @@ from docx import Document
 from lxml import etree as ET
 
 from academic_mathtype import UnsupportedFormula, build_docx, compile_latex, validate_docx
+from academic_mathtype.document import _preview
 from academic_mathtype.native import read_body
 from academic_mathtype.opc import M, O, R, V, W, equation_parts, open_package, read_sample_object, tag
 
@@ -61,6 +62,18 @@ class DocumentBackendTests(unittest.TestCase):
                 self.assertGreater(int(obj.get(tag(W, "dyaOrig"))), 0)
         with self.assertRaisesRegex(ValueError, "Expected 1"):
             read_sample_object(self.original)
+
+    def test_mathtext_uses_the_encoded_symbol_and_fence(self):
+        with patch("academic_mathtype.document.shutil.which", return_value=None):
+            for left, right in [(r"\left\lVert x\right\rVert", r"\left\|x\right\|"),
+                                (r"\tfrac{a}{b}", r"\frac{a}{b}"),
+                                ("α≤1", r"\alpha\leq1")]:
+                self.assertEqual(compile_latex(left), compile_latex(right))
+                self.assertEqual(_preview(left, False), _preview(right, False))
+            self.assertGreater(len(_preview(r"a\mod p", False)[0]), 0)
+            char, operator = "∑_{i=1}^nx_i", r"\sum_{i=1}^nx_i"
+            self.assertNotEqual(compile_latex(char), compile_latex(operator))
+            self.assertNotEqual(_preview(char, False), _preview(operator, False))
 
     def test_reject_damaged_untrusted_parts(self):
         def invalid_target(members):

@@ -31,13 +31,21 @@ _GLYPH_TEX.update({"−": "-", "∑": r"\sum ", "∏": r"\prod ", "∫": r"\int 
 _GLYPH_TEX.update({a: r"\mathrm{" + b + "}" for a, b in zip("ΑΒΕΖΗΙΚΜΝΟΡΤΧ", "ABEZHIKMNOPTX")})
 
 
-def _render_source(source):
+def _render_source(source, *, mathtext=False):
     # Re-emit only tokens consumed by the math grammar. Whitespace around TeX
     # control words ends the word; literal input is never inserted into a TeX file.
     pieces = []
     for match in LEXEME.finditer(source):
         token = match[0]
-        if token in _GLYPH_TEX:
+        if token in {"∑", "∏", "∫"}:
+            # A literal Unicode operator is a CHAR in MTEF. Group the text-size
+            # glyph so TeX does not assign large-operator limits to its scripts.
+            pieces.append(token if mathtext else r"{\textstyle" + _GLYPH_TEX[token] + "}")
+        elif token in (r"\lVert", r"\rVert"):
+            pieces.append(r"\|")
+        elif mathtext and token in (r"\mod", r"\tfrac"):
+            pieces.append(r"\operatorname{mod}" if token == r"\mod" else r"\frac ")
+        elif token in _GLYPH_TEX:
             pieces.append(_GLYPH_TEX[token])
         elif token.startswith("\\") and token[1:].isalpha():
             pieces.append(token + " ")
@@ -55,15 +63,16 @@ def _check_pixels(image):
 
 
 def _preview(source, inline):
-    text = _render_source(source)
-    if shutil.which("latex") and shutil.which("dvipng"):
+    use_tex = bool(shutil.which("latex") and shutil.which("dvipng"))
+    text = _render_source(source, mathtext=not use_tex)
+    if use_tex:
         mode = r"\textstyle " if inline else r"\displaystyle "
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             (directory / "preview.tex").write_text(
                 "\\documentclass[12pt]{article}\n\\usepackage{amsmath,amssymb}\n"
-                "\\pagestyle{empty}\n\\begin{document}\n\\noindent$" + mode + text
-                + "$\n\\end{document}\n", encoding="ascii",
+                "\\pagestyle{empty}\n\\begin{document}\n\\noindent\\hbox{$" + mode + text
+                + "$}\n\\end{document}\n", encoding="ascii",
             )
             commands = [
                 ["latex", "-no-shell-escape", "-interaction=batchmode", "-halt-on-error", "preview.tex"],
@@ -164,6 +173,8 @@ def build_docx(cases, out, title="MathType equation collection", per_page=5, *, 
         raise ValueError("per_page must be a positive integer")
     if not isinstance(cases, (list, tuple)) or not 1 <= len(cases) <= _MAX_CASES:
         raise ValueError(f"Supply 1 to {_MAX_CASES} equation cases")
+    if not isinstance(title, str) or len(title) > 512:
+        raise ValueError("Title must be a string of at most 512 characters")
     doc = Document()
     section = doc.sections[0]
     section.page_width, section.page_height = Mm(210), Mm(297)
@@ -176,6 +187,8 @@ def build_docx(cases, out, title="MathType equation collection", per_page=5, *, 
                 or not case[key].strip() for key in ("id", "label", "latex")):
             raise ValueError(f"Case {index} requires nonempty id, label, and latex strings")
         case_id = case["id"]
+        if len(case_id) > 256 or len(case["label"]) > 2048:
+            raise ValueError(f"Case {index}: oversized id or label")
         inline = case.get("inline", False)
         if case_id in seen or not isinstance(inline, bool):
             raise ValueError(f"Case {index}: duplicate id or invalid inline flag ({case_id})")

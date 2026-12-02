@@ -52,7 +52,9 @@ def open_package(path):
         disk, start_disk, on_disk, entries, directory_size, _, comment = struct.unpack_from(
             "<4H2IH", tail, marker + 4
         )
-        if (disk or start_disk or on_disk != entries or entries > MAX_ENTRIES
+        zip64 = marker >= 20 and tail[marker - 20:marker - 16] == b"PK\x06\x07"
+        if (zip64
+                or disk or start_disk or on_disk != entries or entries > MAX_ENTRIES
                 or directory_size > MAX_XML or len(tail) - marker != 22 + comment):
             raise ValueError("Unsupported or oversized DOCX ZIP directory")
         try:
