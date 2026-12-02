@@ -28,6 +28,16 @@ python validation/generate_desktop.py desktop-packet
 
 The generator creates the DOCX, the UTF-8 CSV checklist, the complete JSON and these instructions.
 The repository test compares accepted expression bodies with the controlled frozen encoder.
+It requires byte equality for 102 formulas. Three cases each change exactly one character
+record to match the semantics of the TeX input. IND-009 encodes the curly/open
+`\varphi` as U+03C6, Symbol glyph 0x66. The frozen encoder used U+03D5, glyph
+0x6A, which denotes the straight `\phi` form in the TeX mapping. IND-012 and IND-059
+encode the binary `\cdot` as U+22C5 DOT OPERATOR, retaining Symbol glyph 0xD7;
+the frozen encoder emitted U+00B7 MIDDLE DOT. The differential test checks each old
+record occurs once, substitutes its specified replacement, and compares the entire body.
+See the [LaTeX3 Unicode math symbols](https://github.com/latex3/unicode-math/blob/master/unicode-math-table.tex)
+and the [Adobe Symbol encoding map](https://www.unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt).
+
 The packet generator checks relationship order and uses olefile to read each Equation
 Native stream. It checks the declared length and inline option, parses the definition
 records to locate the outer line, and compares the complete expression to its source.
