@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import shutil
+import struct
 from pathlib import Path
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
@@ -11,6 +12,7 @@ from xml.etree import ElementTree as ET
 import olefile
 
 from academic_mathtype import build_docx, compile_latex, validate_docx
+from academic_mathtype.profiles import parse_prefix
 
 CORPUS = Path(__file__).with_name("independent.json")
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -34,7 +36,18 @@ def verify_document(path, rows):
             with olefile.OleFileIO(io.BytesIO(archive.read(f"word/{target}")),
                                    raise_defects=olefile.DEFECT_INCORRECT) as ole:
                 native = ole.openstream("Equation Native").read()
-            if not native.endswith(compile_latex(row["latex"]) + bytes(2)):
+            header_size, version, _, length = struct.unpack_from("<HIHI", native)
+            mtef = native[header_size:]
+            if (header_size, version, length) != (28, 0x00020000, len(mtef)):
+                raise ValueError(f"{row['id']}: bad Equation Native header")
+            # MTEF's five fixed header bytes precede a NUL-terminated application
+            # key, one equation-options byte, then definitions and the outer line.
+            option_offset = mtef.index(0, 5) + 1
+            if mtef[option_offset] != int(row["inline"]):
+                raise ValueError(f"{row['id']}: MTEF inline flag differs from input")
+            line_offset = parse_prefix(mtef)
+            expected = bytes((10, 1, 0)) + compile_latex(row["latex"]) + bytes(2)
+            if mtef[line_offset:] != expected:
                 raise ValueError(f"{row['id']}: embedded formula differs from its input")
 
 

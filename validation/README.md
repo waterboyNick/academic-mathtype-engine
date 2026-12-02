@@ -29,7 +29,8 @@ python validation/generate_desktop.py desktop-packet
 The generator creates the DOCX, the UTF-8 CSV checklist and a copy of the complete JSON.
 The repository test compares accepted expression bodies with the controlled frozen encoder.
 The packet generator checks relationship order and uses olefile to read each Equation
-Native stream and compare its expression suffix to the input's compiled records.
+Native stream. It checks the declared length and inline option, parses the definition
+records to locate the outer line, and compares the complete expression to its source.
 Desktop editability requires a separate run with Word and MathType.
 
 ## Run the Windows edit test
