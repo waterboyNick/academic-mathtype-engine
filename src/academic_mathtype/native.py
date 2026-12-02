@@ -151,6 +151,56 @@ def read_streams(blob):
     return read_compound(blob, CLSID)
 
 
+def _check_compobj(data):
+    # MS-OLEDS 2.3.7 requires readers to ignore all 28 bytes of the header.
+    cursor = 28
+
+    def dword():
+        nonlocal cursor
+        if cursor + 4 > len(data):
+            raise ValueError("Truncated OLE CompObj field")
+        number, = struct.unpack_from("<I", data, cursor)
+        cursor += 4
+        return number
+
+    def string(size, wide=False):
+        nonlocal cursor
+        if size == 0:
+            return ""
+        if cursor + size > len(data) or (wide and size % 2):
+            raise ValueError("Invalid OLE CompObj string length")
+        raw = data[cursor:cursor + size]
+        cursor += size
+        text = raw.decode("utf-16le" if wide else "latin1")
+        if not text.endswith("\0") or "\0" in text[:-1]:
+            raise ValueError("Invalid OLE CompObj string terminator")
+        return text[:-1]
+
+    string(dword())  # AnsiUserType; descriptive only
+    clip_length = dword()
+    if clip_length > 400 or string(clip_length) != "MathType EF":
+        raise ValueError("Expected MathType EF registered clipboard format")
+
+    if cursor == len(data):
+        return
+    reserved = dword()
+    # MS-OLEDS 2.3.8 explicitly ignores the rest in these cases.
+    if not 1 <= reserved <= 40:
+        return
+    string(reserved)
+    if cursor == len(data) or dword() != 0x71B239F4:
+        return
+
+    string(dword(), wide=True)  # UnicodeUserType length in bytes
+    clip_length = dword()  # Unicode clipboard name length in characters
+    if clip_length:
+        if clip_length > 400 or string(2 * clip_length, wide=True) != "MathType EF":
+            raise ValueError("Unsupported OLE Unicode clipboard format")
+    string(dword(), wide=True)  # Reserved2 length in bytes
+    if cursor != len(data):
+        raise ValueError("Unexpected data after OLE Unicode CompObj fields")
+
+
 def _extract(blob):
     from .profiles import parse_prefix
     streams = read_streams(blob)
@@ -161,25 +211,15 @@ def _extract(blob):
     # Bit 3 occurs in the controlled legacy Word sample. Do not follow links.
     if version != 0x02000001 or flags not in (0, 8, 0x1000) or reserved or moniker:
         raise ValueError("Unsupported OLE metadata or linked object")
-    compobj = streams.get("\x01CompObj", b"")
-    cursor = 28
-    for field in ("display name", "clipboard format"):
-        if len(compobj) < cursor + 4:
-            raise ValueError(f"Truncated OLE {field}")
-        length, = struct.unpack_from("<I", compobj, cursor)
-        cursor += 4
-        if not 1 <= length <= 400 or cursor + length > len(compobj):
-            raise ValueError(f"Invalid OLE {field} length")
-        value = compobj[cursor:cursor + length]
-        if value[-1] != 0 or (field == "clipboard format" and value != b"MathType EF\0"):
-            raise ValueError(f"Invalid OLE {field}")
-        cursor += length
+    _check_compobj(streams.get("\x01CompObj", b""))
     native = streams.get(NATIVE, b"")
     if len(native) < HEADER.size:
         raise ValueError("Missing or truncated Equation Native stream")
-    size, version, _, length, *_ = HEADER.unpack_from(native)
+    size, version, clipboard_id, length, *_ = HEADER.unpack_from(native)
     if (size, version, length) != (HEADER.size, 0x00020000, len(native) - size):
         raise ValueError("Invalid Equation Native header or declared length")
+    if clipboard_id < 0xC000:
+        raise ValueError("Expected a registered clipboard ID in Equation Native")
     mtef = native[size:]
     pos = parse_prefix(mtef)
     if mtef[pos:pos + 3] != FULL_LINE or not mtef.endswith(bytes(2)) or pos + 5 > len(mtef):

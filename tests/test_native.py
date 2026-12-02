@@ -55,6 +55,27 @@ class NativeTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=4) as pool:
             self.assertEqual(len(set(pool.map(pack_ole, [CHAR_X] * 32))), 1)
 
+    def test_compobj_ansi_and_unicode_forms(self):
+        streams = self.cross_read(pack_ole(CHAR_X))
+        base = streams["\x01CompObj"]
+        # Reserved values in CompObjHeader are arbitrary; UnicodeMarker is
+        # optional. Only its recognized value introduces Unicode fields.
+        ansi = bytes(range(28)) + base[28:]
+        extension = struct.pack("<I", 3) + b"ID\0"
+        marker = struct.pack("<I", 0x71B239F4)
+        name = "Equation\0".encode("utf-16le")
+        clip = "MathType EF\0".encode("utf-16le")
+        fields = struct.pack("<I", len(name)) + name
+        fields += struct.pack("<I", len(clip) // 2) + clip + bytes(4)
+        for suffix in [b"", bytes(4), extension, extension + marker + fields]:
+            streams["\x01CompObj"] = ansi + suffix
+            self.assertEqual(read_body(write_compound(streams, CLSID)), CHAR_X)
+        for invalid in [base[:-1], ansi + extension + marker, ansi + extension + marker + fields[:-1],
+                        ansi + extension + marker + fields + b"x", ansi + b"x"]:
+            streams["\x01CompObj"] = invalid
+            with self.assertRaises(ValueError):
+                read_equation(write_compound(streams, CLSID))
+
     def test_damage_is_rejected(self):
         blob = pack_ole(CHAR_X)
         corrupt = bytearray(blob)
