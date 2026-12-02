@@ -19,7 +19,7 @@ from PIL import Image, ImageChops
 
 from .formula import COMMAND_SYMBOL, LEXEME, UnsupportedFormula, compile_latex
 from .native import pack_ole, read_equation
-from .opc import MAX_PACKAGE, O, OLE_TYPE, PROG_ID, R, V, W, equation_parts, open_package, tag
+from .opc import MAX_PACKAGE, O, OLE_TYPE, PROG_ID, R, V, W, equation_parts, open_package, replace_file, tag
 
 _RENDER_LOCK = RLock()
 _MAX_PIXELS = 16_000_000
@@ -223,5 +223,5 @@ def build_docx(cases, out, title="MathType equation collection", per_page=5, *, 
         staged = Path(tmp) / "collection.docx"
         doc.save(staged)
         validate_docx(staged, len(cases))
-        staged.replace(out)
+        replace_file(staged, out)
     return out

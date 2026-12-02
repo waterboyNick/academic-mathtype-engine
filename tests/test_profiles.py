@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from academic_mathtype.opc import replace_file
 from academic_mathtype.profiles import (
     Profile, ProfileError, init_profile, load_profile, parse_prefix, profile_info,
     reset_profile,
@@ -52,6 +53,33 @@ class SettingsTests(unittest.TestCase):
                 reset_profile(name)
         with self.assertRaises(ProfileError):
             Profile(header() + settings() * 250)
+
+
+class AtomicReplaceTests(unittest.TestCase):
+    def test_transient_windows_contention(self):
+        errors = []
+        for code in (5, 32, 33):
+            error = PermissionError("temporary contention")
+            error.winerror = code
+            errors.append(error)
+        with patch("academic_mathtype.opc.os.replace", side_effect=[*errors, None]) as rename, \
+                patch("academic_mathtype.opc.time.sleep") as sleep:
+            replace_file("staged", "out")
+        self.assertEqual(rename.call_count, 4)
+        self.assertEqual(sleep.call_count, 3)
+
+    def test_persistent_contention_and_permanent_error(self):
+        for code, expected_calls in ((5, 9), (2, 1)):
+            error = OSError("rename failed")
+            error.winerror = code
+            with self.subTest(code=code), \
+                    patch("academic_mathtype.opc.os.replace", side_effect=error) as rename, \
+                    patch("academic_mathtype.opc.time.sleep") as sleep:
+                with self.assertRaises(OSError) as raised:
+                    replace_file("staged", "out")
+                self.assertIs(raised.exception, error)
+                self.assertEqual(rename.call_count, expected_calls)
+                self.assertEqual(sleep.call_count, expected_calls - 1)
 
 
 class LocalProfileTests(unittest.TestCase):

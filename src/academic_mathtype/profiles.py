@@ -1,6 +1,7 @@
 """Bounded MTEF 5 settings import and private, explicitly selected local profiles."""
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass
 import hashlib
 import os
@@ -169,7 +170,7 @@ def _profile_path(name: str, config_dir: Path | str | None) -> Path:
 def init_profile(sample: Path | str, name: str = "default", *, config_dir=None) -> Profile:
     """Validate a local one-equation DOCX, atomically install its settings."""
     from .native import read_equation
-    from .opc import read_sample_object
+    from .opc import read_sample_object, replace_file
 
     path = _profile_path(name, config_dir)
     native = read_equation(read_sample_object(sample))
@@ -184,10 +185,13 @@ def init_profile(sample: Path | str, name: str = "default", *, config_dir=None) 
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(tmp, path)
-    finally:
+        replace_file(tmp, path)
+    except BaseException:
         if tmp is not None:
-            tmp.unlink(missing_ok=True)
+            # A busy staging file must not mask the original write error.
+            with suppress(OSError):
+                tmp.unlink(missing_ok=True)
+        raise
     return profile
 
 

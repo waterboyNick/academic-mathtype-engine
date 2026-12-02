@@ -1,7 +1,9 @@
 """Bounded, read-only inspection of transitional WordprocessingML equation parts."""
 
+import os
 import re
 import struct
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile
@@ -23,6 +25,22 @@ MAX_PACKAGE = 128 * 1024 * 1024
 MAX_PART = 16 * 1024 * 1024
 MAX_XML = 4 * 1024 * 1024
 MAX_ENTRIES = 4096
+
+
+def replace_file(source, destination):
+    """Atomically install a closed staging file, tolerating short Windows sharing conflicts."""
+    delays = (0.01, 0.02, 0.04, 0.08, 0.16, 0.25, 0.25, 0.25)
+    for delay in delays:
+        try:
+            os.replace(source, destination)
+            return
+        except OSError as exc:
+            # Win32 ACCESS_DENIED, SHARING_VIOLATION and LOCK_VIOLATION can
+            # occur while another process is finishing a rename or reading the file.
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
+    os.replace(source, destination)
 
 
 def tag(namespace, name):
