@@ -1,0 +1,83 @@
+name: PyPI release (manual, rights-gated)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'release/**'
+      - '.github/workflows/pypi-release.yml'
+      - 'pyproject.toml'
+      - 'MANIFEST.in'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s release -v
+
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    needs: gate-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Rights gate before any distribution build
+        run: python release/check_release.py rights
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended dvipng
+          python -m pip install -r requirements.txt build twine
+      - run: python -m unittest -v test_engine test_frozen test_document
+      - name: Build and inspect exact distribution files
+        run: |
+          python -m build
+          python -m twine check dist/*
+          python release/check_release.py verify --dist dist
+          python -m pip install --no-deps dist/*.whl
+      - name: Installed wheel smoke test outside checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m academic_mathtype --version
+          academic-mathtype build "$GITHUB_WORKSPACE/cases.json" demo.docx
+          academic-mathtype validate demo.docx --expected 13
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/academic-mathtype-engine/
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+
+# The pypi environment must have independent manual approval configured by the maintainer.
+# Do not register a pending publisher until the rights review and account setup are complete.
