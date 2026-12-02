@@ -7,7 +7,7 @@ Choose a locally created sample you have permission to use for this purpose. In 
 ```console
 academic-mathtype init --sample example.docx --profile office7
 academic-mathtype doctor --profile office7
-academic-mathtype build examples/demo.json output.docx --profile office7
+academic-mathtype build examples/quickstart.json output.docx --profile office7
 academic-mathtype reset --profile office7
 ```
 
