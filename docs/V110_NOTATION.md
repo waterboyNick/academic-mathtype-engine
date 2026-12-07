@@ -26,9 +26,30 @@ remain rejected. Apostrophe shorthand is outside this narrow extension;
 use an explicit superscript. Indexed radicals and other unsupported
 constructs are out of scope.
 
+## Native parallel-glyph correction
+
+The maintainer reported that a four-case desktop comparison displayed the
+old standalone parallel CHAR (A, hex 02 00 86 25 22) as a missing glyph in
+MathType, while the otherwise identical Extra Math CHAR (C, hex
+02 00 8B 25 22) displayed correctly and looked the same in the Word
+preview. This is direct maintainer-reported display evidence for the
+specific face change, not an independently observed edit/save/reopen test.
+Two manually inserted samples contained two upright U+007C records rather
+than a native single U+2225 record and did not establish a single-character
+mapping. No private document or screenshot is included.
+
+The serializer now emits face 11 for standalone U+2225 (both `\parallel` and
+literal Unicode), retaining its MTCode and existing preview syntax.
+The distinct standalone U+2016 (`\|`), ordinary bars, and template
+double-bar fence marks are unchanged; they require separate desktop
+evidence before any change. Tests assert exact before/after bytes and
+regression invariants for these unaffected representations. The maintainer
+selected C for the engine. Frozen 1.0.0 artifacts and approval remain
+unchanged; existing Word objects are not updated automatically.
+
 ## Verification
 
-- Synthetic corpus: 14 new expressions, no user manuscripts, no private data.
+- Synthetic corpus: 17 expressions (14 notation cases plus 3 parallel cases), no user manuscripts, no private data.
 - Tests pin the new CHAR/upper-slot records, upright operator spelling,
   rejection behavior, CFB/MTEF round trip, TeX and Mathtext document builds.
 - Existing frozen eight-file/29-body/100-object and 105-input checks remain.

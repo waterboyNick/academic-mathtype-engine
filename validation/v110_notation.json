@@ -82,5 +82,23 @@
     "label": "Escaped percent with suffix",
     "latex": "(5\\%+3\\%)",
     "inline": false
+  },
+  {
+    "id": "bar1",
+    "label": "Standalone parallel relation",
+    "latex": "a\\parallel b",
+    "inline": false
+  },
+  {
+    "id": "bar2",
+    "label": "Repeated sequence separators",
+    "latex": "s_1\\parallel s_2\\parallel s_3",
+    "inline": true
+  },
+  {
+    "id": "bar3",
+    "label": "Unicode parallel relation",
+    "latex": "a∥b",
+    "inline": true
   }
 ]

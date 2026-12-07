@@ -28,6 +28,31 @@ class NotationTests(unittest.TestCase):
         self.assertEqual(compile_latex(r"x^{\prime\prime}").hex(),
                          "020083780003001c00000b010101000204863220a20204863220a200000a")
 
+    def test_parallel_desktop_mapping_and_distinct_bars(self):
+        # Probe C was reported to display correctly in desktop MathType.
+        # A differed only in face 6 (Symbol), and displayed a missing glyph.
+        old = bytes.fromhex("0200862522")
+        fixed = bytes.fromhex("02008b2522")
+        self.assertEqual(compile_latex(r"\parallel"), fixed)
+        self.assertEqual(compile_latex("∥"), fixed)
+        self.assertEqual(compile_latex(r"a\parallel b").hex(),
+                         "020083610002008b25220200836200")
+        self.assertEqual(compile_latex(r"a\parallel b\parallel c").count(fixed), 2)
+        self.assertNotIn(old, compile_latex(r"a\parallel b"))
+        for inline in (False, True):
+            body = compile_latex(r"a\parallel b")
+            self.assertEqual(read_body(pack_ole(body, inline=inline)), body)
+        # Do not generalize the observed fix to distinct Unicode characters,
+        # ordinary bars, or the template-specific double-bar fence marks.
+        self.assertEqual(compile_latex(r"\|").hex(), "0200861620")
+        self.assertEqual(compile_latex("|").hex(), "0200837c00")
+        self.assertEqual(compile_latex("||").hex(), "0200837c000200837c00")
+        self.assertEqual(compile_latex(r"\left\|x\right\|").hex(),
+                         "030005030001000200837800000200961620020096162000")
+        for mathtext in (False, True):
+            self.assertEqual(_render_source("a∥b", mathtext=mathtext),
+                             _render_source(r"a\parallel b", mathtext=mathtext))
+
     def test_hyperbolic_functions_are_upright(self):
         for name in ("cosh", "sinh", "tanh", "coth"):
             with self.subTest(function=name):

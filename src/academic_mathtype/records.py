@@ -54,6 +54,11 @@ def symbol(text, style, comma_style):
         text = "−"
     if text in GREEK_GLYPHS:
         return character(text, 5 if text.isupper() else 4, ord(GREEK_GLYPHS[text]))
+    # Standalone U+2225: the maintainer confirmed Extra Math (face 11)
+    # renders in the native editor; Symbol face 6 produced a missing glyph.
+    # U+2016 and template fence marks are deliberately unchanged.
+    if text == "∥":
+        return character(text, 11)
     if text in GLYPHS:
         return character(text, 6, GLYPHS[text])
     if text == ",":
