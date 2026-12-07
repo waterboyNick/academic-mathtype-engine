@@ -1,0 +1,86 @@
+[
+  {
+    "id": "p1",
+    "label": "Single prime",
+    "latex": "g^{\\prime}(t)",
+    "inline": true
+  },
+  {
+    "id": "p2",
+    "label": "Double prime",
+    "latex": "q^{\\prime\\prime}(t)+kq(t)=0",
+    "inline": false
+  },
+  {
+    "id": "p3",
+    "label": "Triple prime",
+    "latex": "u^{\\prime\\prime\\prime}(a)=0",
+    "inline": false
+  },
+  {
+    "id": "p4",
+    "label": "Prime with lower index",
+    "latex": "r_j^{\\prime}(s)",
+    "inline": true
+  },
+  {
+    "id": "p5",
+    "label": "Prime in fraction",
+    "latex": "\\frac{z^{\\prime}(x)}{z(x)}",
+    "inline": false
+  },
+  {
+    "id": "p6",
+    "label": "Literal prime in superscript",
+    "latex": "f^{′}(x)",
+    "inline": false
+  },
+  {
+    "id": "h1",
+    "label": "Hyperbolic functions",
+    "latex": "\\cosh y+\\sinh y",
+    "inline": false
+  },
+  {
+    "id": "h2",
+    "label": "Hyperbolic quotients",
+    "latex": "\\tanh t=\\frac{\\sinh t}{\\cosh t}",
+    "inline": false
+  },
+  {
+    "id": "h3",
+    "label": "Hyperbolic cotangent",
+    "latex": "\\coth z",
+    "inline": true
+  },
+  {
+    "id": "h4",
+    "label": "Script on function",
+    "latex": "\\cosh^2 x-\\sinh^2 x=1",
+    "inline": false
+  },
+  {
+    "id": "e1",
+    "label": "Variant epsilon",
+    "latex": "\\varepsilon_i",
+    "inline": true
+  },
+  {
+    "id": "e2",
+    "label": "Percentage",
+    "latex": "p=12.5\\%",
+    "inline": false
+  },
+  {
+    "id": "e3",
+    "label": "Ratio with percentage",
+    "latex": "\\varepsilon_k=\\frac{a_k-b_k}{b_k}\\times100\\%",
+    "inline": false
+  },
+  {
+    "id": "e4",
+    "label": "Escaped percent with suffix",
+    "latex": "(5\\%+3\\%)",
+    "inline": false
+  }
+]

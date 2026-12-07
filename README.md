@@ -4,6 +4,8 @@ Generate a Word equation collection from LaTeX on Linux, macOS or Windows. Each 
 
 **Version 1.0.0.** The maintainer checked the delivered 105-equation document in Windows Word and reported that it worked. For the same inputs, the release writer reproduces all 227 document parts byte for byte. The exact desktop builds and per-equation editing observations were not reported. [中文](README.zh-CN.md) · [Verification](VALIDATION_REPORT.md) · [Licensing](LICENSE_STATUS.md)
 
+**Development branch: 1.1.0.dev0 (unpublished).** Adds prime derivatives in explicit superscripts, hyperbolic function names, `\varepsilon` and escaped `\%`. Historical 1.0.0 approval applies only to that frozen release. See [candidate evidence and limits](docs/V110_NOTATION.md). The stable PyPI install command below is unchanged.
+
 ## Install and generate
 
 Use Python 3.10 or newer. Install from PyPI in your virtual environment.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0.dev0 — unreleased notation candidate
+
+- Add explicit `\prime` superscripts and `\cosh`, `\sinh`, `\tanh`, `\coth`.
+- Support `\varepsilon` using the existing epsilon code and escaped `\%` without permitting TeX comments.
+- Keep the frozen writer, 1.0.0 tag, and release approval unchanged; require new desktop acceptance before publication.
+
 ## 1.0.0
 
 - Ship the independent generator with build, validate and doctor. Keep sample-derived settings outside the release.

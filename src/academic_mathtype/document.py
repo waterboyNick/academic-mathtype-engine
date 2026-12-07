@@ -27,7 +27,9 @@ _MAX_CASES = 1000
 _GLYPH_TEX = {symbol: "\\" + command + " " for command, symbol in COMMAND_SYMBOL.items()
               if not symbol.isascii() and command.isalpha()}
 _GLYPH_TEX.update({"−": "-", "∑": r"\sum ", "∏": r"\prod ", "∫": r"\int ",
-                   "ο": "o", "∥": r"\parallel ", "‖": r"\|", "·": r"\cdot "})
+                   "ο": "o", "∥": r"\parallel ", "‖": r"\|", "·": r"\cdot ",
+                   # Keep the historical Unicode epsilon preview mapping.
+                   "ε": r"\epsilon "})
 _GLYPH_TEX.update({a: r"\mathrm{" + b + "}" for a, b in zip("ΑΒΕΖΗΙΚΜΝΟΡΤΧ", "ABEZHIKMNOPTX")})
 
 
@@ -37,6 +39,8 @@ def _render_source(source, *, mathtext=False):
     pieces = []
     for match in LEXEME.finditer(source):
         token = match[0]
+        if token == "%":
+            raise UnsupportedFormula("Unescaped percent in preview")
         if token in {"∑", "∏", "∫"}:
             # A literal Unicode operator is a CHAR in MTEF. Group the text-size
             # glyph so TeX does not assign large-operator limits to its scripts.
@@ -52,7 +56,7 @@ def _render_source(source, *, mathtext=False):
         else:
             pieces.append(token)
     text = "".join(pieces)
-    if "^^" in text or any(c in text for c in "$%#~"):
+    if "^^" in text or any(c in text for c in "$#~"):
         raise UnsupportedFormula("Unsupported TeX special character in preview")
     return text
 
