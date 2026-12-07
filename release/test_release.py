@@ -9,13 +9,13 @@ from check_release import check_rights, load_approval, read_archive, check_metad
 
 class ReleaseTests(unittest.TestCase):
     def test_pending_review_blocks(self):
-        record = load_approval()
+        record = load_approval(version="1.0.0")
         record["rights"]["original_code"]["status"] = "PENDING"
         with self.assertRaisesRegex(ValueError, "Owner confirmation required"):
             check_rights(record)
 
     def test_missing_review_scope_blocks(self):
-        record = load_approval()
+        record = load_approval(version="1.0.0")
         del record["rights"]["object_xml"]
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             check_rights(record)
@@ -59,7 +59,7 @@ class ReleaseTests(unittest.TestCase):
                              digest(b"example"))
 
     def test_templates_in_wheel_always_block(self):
-        record = load_approval()
+        record = load_approval(version="1.0.0")
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / f"academic_mathtype_engine-{record['version']}-py3-none-any.whl"
             for name in ("assets/native_shell.bin", "assets/object.xml", "engine.py", "profiles.py"):
@@ -70,7 +70,7 @@ class ReleaseTests(unittest.TestCase):
                         check_archive(path, record, {})
 
     def test_historical_sdist_members_block(self):
-        record = load_approval()
+        record = load_approval(version="1.0.0")
         stem = "academic_mathtype_engine-" + record["version"]
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / (stem + ".tar.gz")
@@ -84,7 +84,7 @@ class ReleaseTests(unittest.TestCase):
                         check_archive(path, record, {})
 
     def test_owner_and_desktop_acceptance_are_bound_to_exact_files(self):
-        record = load_approval()
+        record = load_approval(version="1.0.0")
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             files = {}
@@ -113,6 +113,18 @@ class ReleaseTests(unittest.TestCase):
             (root / "src/academic_mathtype/native.py").write_bytes(b"changed fixture")
             with self.assertRaisesRegex(ValueError, "Approved file changed"):
                 check_rights(record, root)
+
+    def test_v110_approval_retains_candidate_and_desktop_binding(self):
+        from check_release import ROOT
+        record = load_approval(version="1.1.0")
+        # Only the final release source can satisfy its byte-bound approval.
+        with (ROOT / "pyproject.toml").open(encoding="utf-8") as stream:
+            if 'version = "1.1.0"' not in stream.read():
+                self.skipTest("Not the 1.1.0 release source")
+        self.assertEqual(check_rights(record), record["approved_files"])
+        record["desktop"]["parallel_c_ole_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "desktop acceptance"):
+            check_rights(record)
 
 if __name__ == "__main__":
     unittest.main()

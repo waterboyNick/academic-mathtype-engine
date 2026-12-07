@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0.dev0 — unreleased notation candidate
+## 1.1.0
 
 - Add explicit `\prime` superscripts and `\cosh`, `\sinh`, `\tanh`, `\coth`.
 - Support `\varepsilon` using the existing epsilon code and escaped `\%` without permitting TeX comments.

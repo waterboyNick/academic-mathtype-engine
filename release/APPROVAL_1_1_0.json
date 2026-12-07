@@ -1,0 +1,137 @@
+{
+  "schema_version": 4,
+  "status": "APPROVED",
+  "project": "academic-mathtype-engine",
+  "version": "1.1.0",
+  "license_expression": "Apache-2.0",
+  "proposed_license_expression": "Apache-2.0",
+  "reviewer": "Release preparation audit; maintainer's explicit release request, 2026-12-07",
+  "reviewed_on": "2026-12-07",
+  "rights": {
+    "native_shell": {
+      "status": "NOT_APPLICABLE",
+      "scope": "Extracted OLE shell and its native header/preferences",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "object_xml": {
+      "status": "NOT_APPLICABLE",
+      "scope": "Extracted Word object XML",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "local_profile": {
+      "status": "NOT_APPLICABLE",
+      "scope": "User sample extraction, persistence, settings inheritance and related CLI/API",
+      "conclusion": "Excluded from both archives and from the independent writer.",
+      "evidence": [
+        "ASSET_PROVENANCE.md",
+        "MANIFEST.in",
+        "release/check_release.py:check_archive"
+      ]
+    },
+    "upstream_expression": {
+      "status": "REVIEWED",
+      "scope": "All shipped Python modules compared with the identified upstream implementations.",
+      "conclusion": "No specific protected upstream implementation identified in the reviewed payload.",
+      "evidence": [
+        "SOURCE_PROVENANCE.md"
+      ]
+    },
+    "format_and_dependencies": {
+      "status": "REVIEWED",
+      "scope": "Protocol fields, glyph mappings, documentation and separately installed dependencies.",
+      "conclusion": "Technical references and dependency notices reviewed. No third-party program or font bundled.",
+      "evidence": [
+        "THIRD_PARTY_NOTICES.md",
+        "LICENSE_AUDIT.md"
+      ]
+    },
+    "original_code": {
+      "status": "CLEARED",
+      "scope": "Previously approved 1.0.0 source scope plus project-authored notation and glyph mapping changes and updated documentation.",
+      "conclusion": "Retain the maintainer-approved Apache-2.0 license. Source review found no new upstream implementation or bundled third-party assets in the delta. The maintainer requested the updated formal version; final human deployment review remains mandatory.",
+      "evidence": [
+        "release/APPROVAL.json",
+        "docs/V110_NOTATION.md",
+        "LICENSE_STATUS.md"
+      ],
+      "confirmed_by": "Maintainer's existing licensing decision and current release instruction",
+      "decision_ref": "release/APPROVAL_1_1_0.json#/owner_decision"
+    },
+    "distribution": {
+      "status": "CLEARED",
+      "scope": "The exact 1.1.0 source inventory, with protected PyPI deployment review.",
+      "conclusion": "Maintainer requested publication of the updated formal version. The workflow requires a separate human deployment approval.",
+      "evidence": [
+        "docs/V110_NOTATION.md",
+        "docs/PYPI_RELEASE.md"
+      ],
+      "confirmed_by": "waterboyNick (maintainer)",
+      "decision_ref": "release/APPROVAL_1_1_0.json#/owner_decision"
+    }
+  },
+  "approved_files": {
+    "CHANGELOG.md": "051f7c82501f22d0627ddff71dd4c4f846bcda93caa78cb04a39f37236faac1c",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE_STATUS.md": "d9a441ac11268795ff545b62242f845a8e0741ceac70a5c85520150b8fbd261a",
+    "MANIFEST.in": "ab2ae40832bc9ace851899dcfc2645a191304728fb51bff6bd2d8d2573887813",
+    "README.md": "c42a7964bc8e2e7414ca8f63450bca175c08641d074efb51924b1ff4a1a6fde6",
+    "README.zh-CN.md": "4c39159b4cd4f8ab580d522b0c94b3ca83c1e5b1db0f344cea7327159a957de5",
+    "THIRD_PARTY_NOTICES.md": "75be0d663fdfba29f4888f39a6a69af8dc49cd866f103d075b3433a5ed3b2e7f",
+    "pyproject.toml": "f87976104bc446ed7a45903fcbda7a5525f51bd2767b877ec801a85a53c35135",
+    "src/academic_mathtype/__init__.py": "909481b81d3ad7252d26ba009879064823271ffde0f56f24c31d663af8a2f31f",
+    "src/academic_mathtype/__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+    "src/academic_mathtype/cli.py": "24a75b564932ceb35219cf4b29d2668e8cc452924165c9ba13b080a59af2fc64",
+    "src/academic_mathtype/compound.py": "885fe283c6d4c119e825c2d80b81ec0294a591d256a81bb4043208cd0f2002bf",
+    "src/academic_mathtype/document.py": "e1ff8486d74fdb3eea209d2473756a5e426ad47cb0bbeecf9905d14431a05e16",
+    "src/academic_mathtype/formula.py": "01ff912d9d21ccc2e45e158bdc303d24a9b66c298450040f75283766900d0ed3",
+    "src/academic_mathtype/native.py": "f3155216626df9d36798c974af9b214896a30f304be63c227727182c95d2a270",
+    "src/academic_mathtype/opc.py": "20c13ee1dd5d7ceb77a09812f49d3528af827ddccb37a7e21fab3ad440ebf259",
+    "src/academic_mathtype/prefix.py": "2ee6a670a6337b345b9033736e0aed8eda6454300868b2d9ac229a4f72020626",
+    "src/academic_mathtype/records.py": "1459c5b458e49d905e1ceb5db3e1e4cf12be966386997bcdc59a4fa3f4745a0f"
+  },
+  "desktop": {
+    "status": "MAINTAINER_REPORTED_NOTATION_AND_PARALLEL_DISPLAY",
+    "feedback": [
+      "Original 14-case notation packet: 这些验收完毕。",
+      "Parallel probe: 我觉得引擎里面用C叭，和A一样，但是A乱码，C不乱码"
+    ],
+    "source_files_sha256": "7346581ed6e4dc29b9d86066c401436cd64a10177b0d3054304a749be92e947c",
+    "corpus_sha256": "60e529c87dfc41c95175e6ed092bc643b138b97db73dc8488c2cd78bf75f5cd1",
+    "legacy_corpus_sha256": "4c6f98138729ee79134eea53e48f0ad12ec879c0deeb59a73dec64fabbcd06fc",
+    "candidate_runtime_sha256": "8df275b54f5bc1a70f5356c6913111b3d72b674c51f02f823b4643f7dd3c4b01",
+    "accepted_14_docx_sha256": "c5879206a358debfccb0d1b40e76caae1a4697c2358fdf3ffd777b977c82f4f2",
+    "parallel_probe_sha256": "8cdd4d9e76f439f93efc29ed7b58d10c57feb1955a76818664499eba4ea1d7e4",
+    "parallel_c_ole_sha256": "399a33abedec2a13f4ad54ff54e20e9ac21598c260c0daf8cfa2632b94ef5d9e",
+    "legacy_parts_sha256": "e85cc8f60ccfebf943f10f90f4782908d4067a36eeae33efb2b22eb23f042d26",
+    "notation_14_parts_sha256": "b10af037ffc85b1f5c8c6d8bfd71727dd22451aac15d6f4495032ba47c99c531",
+    "notation_17_parts_sha256": "06a8e2899bfd9f6dcd5a2111ca68bbedf03363591f714e47ea57d2218a2cf14a",
+    "candidate_commit": "3c1524959539e484d8acb7fb92f2785e0cd95271",
+    "candidate_ci_run": 47780840039,
+    "candidate_artifact_sha256": "3ee4da41df3baa6affc198ddc8dfb88cb05708f52d5079ee679ffd3a8c7cfbfb",
+    "accepted_14_artifact_sha256": "db0587b4fd922e5f507f09db95616e94a71baac07805ff6079b626c9880378c3",
+    "desktop_edit_save": "NOT_SEPARATELY_REPORTED",
+    "word_version": null,
+    "mathtype_version": null,
+    "evidence": [
+      "docs/V110_NOTATION.md",
+      "https://github.com/waterboyNick/academic-mathtype-engine/pull/5#issuecomment-7476322335",
+      "https://github.com/waterboyNick/academic-mathtype-engine/actions/runs/47742254701",
+      "https://github.com/waterboyNick/academic-mathtype-engine/actions/runs/47780840039"
+    ]
+  },
+  "owner_decision": {
+    "source": "Direct maintainer instruction in the release conversation, 2026-12-07; previous Apache-2.0 decision preserved in release/APPROVAL.json",
+    "statement": "好的，这个你更新一下吧，弄成现在的正式版",
+    "scope": "Release request for 1.1.0 including approved C glyph mapping. This is not a separately quoted new legal declaration or individual edit/save checklist. Human protected deployment review remains required."
+  }
+}

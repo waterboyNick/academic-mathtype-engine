@@ -1,6 +1,6 @@
-# Notation extension — 1.1.0.dev0
+# Notation extension — 1.1.0
 
-This is an unpublished development candidate. It addresses common grammar gaps
+This records the 1.1.0 release source and the prior tested development candidate; public installation requires a successful protected PyPI deployment. It addresses common grammar gaps
 found in real report integration without changing the published 1.0.0 wheel,
 frozen root encoder, native container format or approved release manifest.
 
@@ -66,3 +66,7 @@ candidate in an isolated environment with an explicitly selected candidate
 version, and keep scientific source inputs unchanged. The source owner must
 review the candidate, record desktop acceptance and separately approve the
 exact release payload before a public version is released.
+
+## Final source and maintainer evidence
+
+On 2026-12-07 the maintainer reported completing the original 14-case acceptance, selected C because A showed a missing glyph and C displayed normally, and requested the formal updated version. The first 14 OLE/PNG pairs match the subsequent 17-case CI packet byte-for-byte, and the 15th OLE equals the actual C probe. The preceding candidate CI passed all seven jobs and reproduced the 227 historical OPC parts. Exact hashes and scope are retained in `release/APPROVAL_1_1_0.json`. The final runtime differs from the tested candidate only in the version string. Final release CI rebuilds and checks these exact objects from its installed wheel. Individual desktop edit/save/reopen observations and software versions were not separately reported; no checklist entries are fabricated. The PyPI workflow still requires manual dispatch and a protected human deployment review. Existing 1.0.0 approvals remain unchanged.

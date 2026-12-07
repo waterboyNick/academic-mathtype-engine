@@ -15,7 +15,7 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
-    assert __version__ == "1.1.0.dev0"
+    assert __version__ in {"1.1.0.dev0", "1.1.0"}
     source = HERE / "v110_notation.json"
     rows = json.loads(source.read_text(encoding="utf-8"))
     docx = args.output / "MathType-v110-notation.docx"
