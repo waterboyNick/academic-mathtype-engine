@@ -4,12 +4,14 @@
 
 **版本 1.0.0。** 作者已在 Windows Word 检查上轮交付的 105 式文档，反馈“我已经完成检查了，Word 没问题。”相同输入下，本版生成的 227 个文档部件与该文件逐字节一致。具体桌面版本及逐式编辑结果未单独报告。[English](README.md) · [验证报告](VALIDATION_REPORT.md) · [授权状态](LICENSE_STATUS.md)
 
+**1.1.0。** 在已冻结的 1.0.0 基础上增加显式上标撇号、双曲函数、`\varepsilon`、转义百分号 `\%`，并修复 `\parallel` 在 MathType 编辑窗口中的缺字问题。详见 [1.1.0 验收记录](docs/V110_NOTATION.md)。PyPI 安装命令须在受保护的发布工作流成功后使用。
+
 ## 安装与使用
 
 使用 Python 3.10 或更高版本，在虚拟环境中从 PyPI 安装。
 
 ```sh
-python -m pip install academic-mathtype-engine==1.0.0
+python -m pip install academic-mathtype-engine==1.1.0
 academic-mathtype doctor
 ```
 

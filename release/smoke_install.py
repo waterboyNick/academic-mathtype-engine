@@ -21,7 +21,7 @@ assert package.is_relative_to(Path(sys.prefix).resolve()), package
 assert not (package / 'assets').exists()
 body = ame.compile_latex(r'\frac{x_1}{y}')
 assert len(body) and ame.pack_ole(body).startswith(bytes.fromhex('d0cf11e0a1b11ae1'))
-assert ame.__version__ == version("academic-mathtype-engine") == "1.0.0"
+assert ame.__version__ == version("academic-mathtype-engine") == sys.argv[1]
 assert find_spec("academic_mathtype.profiles") is None
 assert ame.validate_docx("output.docx", 2)
 ame.build_docx([{"id": "i", "label": "Inline", "latex": "x+1", "inline": True}], "样本.docx")
@@ -33,6 +33,7 @@ print('Installed', ame.__version__, 'at', package)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=Path("dist"))
+    parser.add_argument("--version", choices=("1.0.0", "1.1.0"), default="1.0.0")
     args = parser.parse_args()
     artifacts = sorted(args.dist.resolve().iterdir())
     if len(artifacts) != 2 or not any(p.suffix == ".whl" for p in artifacts) or not any(p.name.endswith(".tar.gz") for p in artifacts):
@@ -61,7 +62,7 @@ def main():
             (job / "examples.json").write_text(json.dumps(examples), encoding="utf-8")
             run([cli, "build", "examples.json", "output.docx"])
             run([cli, "validate", "output.docx", "--expected", "2"])
-            run([python, "-I", "-c", API_SMOKE])
+            run([python, "-I", "-c", API_SMOKE, args.version])
 
 
 if __name__ == "__main__":

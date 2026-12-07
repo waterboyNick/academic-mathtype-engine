@@ -32,7 +32,7 @@ GLYPHS = {
     "≈": 187, "∈": 206, "∉": 207, "∂": 182, "∇": 209, "∞": 165,
     "→": 174, "←": 172, "↔": 171, "∑": 229, "∏": 213, "∫": 242,
     "∪": 200, "∩": 199, "⊂": 204, "⊆": 205, "⋅": 215, "·": None, "∥": None, "‖": None,
-    "∀": 34, "∃": 36, **{c: ord(c) for c in "+=<>"}
+    "∀": 34, "∃": 36, "′": 162, **{c: ord(c) for c in "+=<>"}
 }
 GREEK_GLYPHS = dict(zip("ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", "ABGDEZHQIKLMNXOPRSTUFCYW"))
 GREEK_GLYPHS.update({letter.lower(): glyph.lower() for letter, glyph in GREEK_GLYPHS.items()})
@@ -54,11 +54,16 @@ def symbol(text, style, comma_style):
         text = "−"
     if text in GREEK_GLYPHS:
         return character(text, 5 if text.isupper() else 4, ord(GREEK_GLYPHS[text]))
+    # Standalone U+2225: the maintainer confirmed Extra Math (face 11)
+    # renders in the native editor; Symbol face 6 produced a missing glyph.
+    # U+2016 and template fence marks are deliberately unchanged.
+    if text == "∥":
+        return character(text, 11)
     if text in GLYPHS:
         return character(text, 6, GLYPHS[text])
     if text == ",":
         style = comma_style
-    elif text in "()[]{}.:;":
+    elif text in "()[]{}.:;%":
         style = 2
     elif text.isdigit():
         style = 8

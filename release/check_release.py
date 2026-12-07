@@ -52,8 +52,18 @@ def safe_name(name):
     return p
 
 
-def load_approval(root=ROOT):
-    return json.loads((root / "release/APPROVAL.json").read_text(encoding="utf-8"))
+def load_approval(root=ROOT, version=None):
+    if version is None:
+        try:
+            import tomllib
+        except ImportError:
+            import tomli as tomllib
+        with (root / "pyproject.toml").open("rb") as stream:
+            version = tomllib.load(stream)["project"]["version"]
+    filename = {"1.0.0": "APPROVAL.json", "1.1.0.dev0": "APPROVAL.json",
+                "1.1.0": "APPROVAL_1_1_0.json"}.get(version)
+    require(filename is not None, "No approval record for version " + str(version))
+    return json.loads((root / "release" / filename).read_text(encoding="utf-8"))
 
 
 def source_hashes(root, names):
@@ -77,9 +87,9 @@ def has_evidence(item):
 
 
 def check_scope(record):
-    require(record.get("schema_version") == 3, "Unknown approval schema")
-    require(record.get("project") == "academic-mathtype-engine" and record.get("version") == "1.0.0",
-            "Unexpected project/version")
+    require((record.get("schema_version"), record.get("version")) in {(3, "1.0.0"), (4, "1.1.0")},
+            "Unknown approval schema/version")
+    require(record.get("project") == "academic-mathtype-engine", "Unexpected project")
     rights = record.get("rights", {})
     require(set(rights) == EXCLUDED | REVIEWED | OWNER_DECISIONS, "Incomplete rights register")
     for key, item in rights.items():
@@ -95,6 +105,31 @@ def check_scope(record):
 
 def check_desktop(record, files, root):
     desktop = record.get("desktop", {})
+    if record["version"] == "1.1.0":
+        require(desktop.get("status") == "MAINTAINER_REPORTED_NOTATION_AND_PARALLEL_DISPLAY"
+                and desktop.get("feedback") and has_evidence(desktop)
+                and desktop.get("source_files_sha256") == runtime_digest(files)
+                and desktop.get("corpus_sha256") == digest((root / "validation/v110_notation.json").read_bytes())
+                and desktop.get("corpus_sha256") == "60e529c87dfc41c95175e6ed092bc643b138b97db73dc8488c2cd78bf75f5cd1"
+                and desktop.get("legacy_corpus_sha256") == digest((root / DESKTOP_INPUT).read_bytes())
+                and desktop.get("legacy_corpus_sha256") == "4c6f98138729ee79134eea53e48f0ad12ec879c0deeb59a73dec64fabbcd06fc"
+                and desktop.get("accepted_14_docx_sha256") == "c5879206a358debfccb0d1b40e76caae1a4697c2358fdf3ffd777b977c82f4f2"
+                and desktop.get("parallel_probe_sha256") == "8cdd4d9e76f439f93efc29ed7b58d10c57feb1955a76818664499eba4ea1d7e4"
+                and desktop.get("parallel_c_ole_sha256") == "399a33abedec2a13f4ad54ff54e20e9ac21598c260c0daf8cfa2632b94ef5d9e"
+                and desktop.get("legacy_parts_sha256") == "e85cc8f60ccfebf943f10f90f4782908d4067a36eeae33efb2b22eb23f042d26"
+                and desktop.get("notation_14_parts_sha256") == "b10af037ffc85b1f5c8c6d8bfd71727dd22451aac15d6f4495032ba47c99c531"
+                and desktop.get("notation_17_parts_sha256") == "06a8e2899bfd9f6dcd5a2111ca68bbedf03363591f714e47ea57d2218a2cf14a",
+                "Missing desktop acceptance or equivalence for 1.1.0")
+        # Only a version constant may differ from the tested candidate runtime.
+        candidate = dict(files)
+        init = "src/academic_mathtype/__init__.py"
+        data = (root / init).read_bytes()
+        require(data.count(b'__version__ = "1.1.0"') == 1, "Unexpected 1.1.0 version constant")
+        candidate[init] = digest(data.replace(b'__version__ = "1.1.0"', b'__version__ = "1.1.0.dev0"'))
+        require(runtime_digest(candidate) == desktop.get("candidate_runtime_sha256")
+                == "8df275b54f5bc1a70f5356c6913111b3d72b674c51f02f823b4643f7dd3c4b01",
+                "Release runtime differs from tested candidate")
+        return
     require(desktop.get("status") == "MAINTAINER_REPORTED_WORD_ACCEPTANCE"
             and desktop.get("feedback") and has_evidence(desktop)
             and desktop.get("accepted_docx_sha256") ==
@@ -104,6 +139,37 @@ def check_desktop(record, files, root):
             and desktop.get("source_files_sha256") == runtime_digest(files)
             and desktop.get("corpus_sha256") == digest((root / DESKTOP_INPUT).read_bytes()),
             "Missing desktop acceptance or equivalence for this runtime/corpus")
+
+
+def check_v110_outputs(record, legacy_docx, notation_docx):
+    """Rebuild evidence using the release wheel; no approval is synthesized."""
+    require(record["version"] == "1.1.0", "Only the 1.1.0 evidence format is supported")
+    desktop = record["desktop"]
+    def inventory(path):
+        with ZipFile(path) as archive:
+            names = archive.namelist()
+            require(len(names) == len(set(names)), "Duplicate OPC parts")
+            return {name: digest(archive.read(name)) for name in names}
+    def fingerprint(parts):
+        return digest("".join(f"{parts[name]}  {name}\n" for name in sorted(parts)).encode("ascii"))
+    legacy = inventory(legacy_docx)
+    notation = inventory(notation_docx)
+    parts = {name: value for name, value in notation.items()
+             if name.startswith(("word/embeddings/", "word/media/"))}
+    expected = {f"word/embeddings/formula{i}.bin" for i in range(1, 18)} | {
+        f"word/media/formula{i}.png" for i in range(1, 18)}
+    require(len(legacy) == 227 and fingerprint(legacy) == desktop["legacy_parts_sha256"],
+            "Legacy accepted document changed")
+    require(set(parts) == expected and fingerprint(parts) == desktop["notation_17_parts_sha256"],
+            "Notation candidate object or preview differs")
+    fourteen = {name: value for name, value in parts.items()
+                if int(name.split("formula")[1].split(".")[0]) <= 14}
+    require(fingerprint(fourteen) == desktop["notation_14_parts_sha256"],
+            "Previously accepted 14 equation parts differ")
+    require(parts["word/embeddings/formula15.bin"] == desktop["parallel_c_ole_sha256"],
+            "Native parallel object differs from accepted C")
+    return {"legacy_parts": 227, "notation_objects": 17, "accepted_14_parts": 28,
+            "parallel_c_equal": True, "desktop_edit_save": "NOT_SEPARATELY_REPORTED"}
 
 
 def check_rights(record, root=ROOT):
@@ -306,11 +372,19 @@ def check_archive(path, record, approved):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["rights", "inventory", "verify", "source-digests"])
+    parser.add_argument("command", choices=["rights", "inventory", "verify", "source-digests", "desktop-equivalence"])
     parser.add_argument("--dist", type=Path, default=ROOT / "dist")
+    parser.add_argument("--legacy-docx", type=Path)
+    parser.add_argument("--notation-docx", type=Path)
     args = parser.parse_args()
     try:
         record = load_approval()
+        if args.command == "desktop-equivalence":
+            check_rights(record)
+            require(args.legacy_docx is not None and args.notation_docx is not None,
+                    "Provide both generated documents")
+            print(json.dumps(check_v110_outputs(record, args.legacy_docx, args.notation_docx), indent=2))
+            return 0
         if args.command == "rights":
             check_rights(record)
             print("Recorded owner review, desktop acceptance and approved source bytes match.")

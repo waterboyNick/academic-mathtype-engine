@@ -17,8 +17,10 @@ COMMAND_SYMBOL.update({
     "leftarrow": "←", "leftrightarrow": "↔", "cup": "∪", "cap": "∩", "subset": "⊂",
     "subseteq": "⊆", "cdot": "⋅", "parallel": "∥", "forall": "∀", "exists": "∃",
     "{": "{", "}": "}", "|": "‖",
+    # The historical epsilon already uses U+03B5; preserve its bytes.
+    "varepsilon": "ε", "prime": "′", "%": "%",
 })
-FUNCTIONS = frozenset("arg cos cot csc det dim exp gcd ln log max min mod sec sin tan".split())
+FUNCTIONS = frozenset("arg cos cosh cot coth csc det dim exp gcd ln log max min mod sec sin sinh tan tanh".split())
 SPACING = frozenset([",", ";", "!", " ", "enspace", "quad", "qquad"])
 ACCENTS = set(ACCENT_IDS) | {"widehat", "overline", "overrightarrow", "vec"}
 MATRIX_FENCES = {"matrix": ("", ""), "pmatrix": ("(", ")"), "bmatrix": ("[", "]"),
