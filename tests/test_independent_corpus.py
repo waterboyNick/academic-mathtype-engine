@@ -30,7 +30,7 @@ class IndependentCorpusTests(unittest.TestCase):
             with self.subTest(id=row["id"], latex=row["latex"]):
                 if row["status"] == "reject":
                     with self.assertRaises(UnsupportedFormula):
-                        compile_latex(row["latex"])
+                        compile_latex(row["latex"], profile="legacy")
                 else:
                     expected = frozen_compile(row["latex"])
                     if row["id"] in CORRECTIONS:
@@ -38,7 +38,7 @@ class IndependentCorpusTests(unittest.TestCase):
                         self.assertEqual(expected.count(old), 1)
                         expected = expected.replace(old, new, 1)
                         corrected.add(row["id"])
-                    self.assertEqual(compile_latex(row["latex"]), expected)
+                    self.assertEqual(compile_latex(row["latex"], profile="legacy"), expected)
         self.assertEqual(corrected, set(CORRECTIONS))
 
 

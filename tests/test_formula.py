@@ -12,7 +12,7 @@ class FormulaTests(unittest.TestCase):
         self.assertEqual(len(records), 29)
         for row in records:
             with self.subTest(version=row["version"], case=row["case"]):
-                self.assertEqual(compile_latex(row["latex"]).hex(), row["body_hex"])
+                self.assertEqual(compile_latex(row["latex"], profile="legacy").hex(), row["body_hex"])
 
     def test_math_symbol_and_legacy_glyph_agree(self):
         for command, literal, record in (

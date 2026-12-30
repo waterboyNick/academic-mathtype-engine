@@ -2,6 +2,7 @@
 
 from io import BytesIO
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,7 +18,7 @@ from docx.shared import Mm, Pt
 from lxml import etree as ET
 from PIL import Image, ImageChops
 
-from .formula import COMMAND_SYMBOL, LEXEME, UnsupportedFormula, compile_latex
+from .formula import COMMAND_SYMBOL, LEXEME, UnsupportedFormula, compile_latex, display_tex
 from .native import pack_ole, read_equation
 from .opc import MAX_PACKAGE, O, OLE_TYPE, PROG_ID, R, V, W, equation_parts, open_package, replace_file, tag
 
@@ -56,6 +57,10 @@ def _render_source(source, *, mathtext=False):
         else:
             pieces.append(token)
     text = "".join(pieces)
+    if mathtext:
+        # TeX allows a bare atom after a style macro; Mathtext requires braces.
+        text = re.sub(r"\\(mathcal|mathbf|mathrm|mathit)\s+([A-Za-z0-9])",
+                      lambda m: "\\" + m[1] + "{" + m[2] + "}", text)
     if "^^" in text or any(c in text for c in "$#~"):
         raise UnsupportedFormula("Unsupported TeX special character in preview")
     return text
@@ -66,32 +71,74 @@ def _check_pixels(image):
         raise ValueError("Preview exceeds the 16-megapixel limit")
 
 
-def _preview(source, inline):
-    use_tex = bool(shutil.which("latex") and shutil.which("dvipng"))
-    text = _render_source(source, mathtext=not use_tex)
-    if use_tex:
-        mode = r"\textstyle " if inline else r"\displaystyle "
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp)
-            (directory / "preview.tex").write_text(
-                "\\documentclass[12pt]{article}\n\\usepackage{amsmath,amssymb}\n"
-                "\\pagestyle{empty}\n\\begin{document}\n\\noindent\\hbox{$" + mode + text
-                + "$}\n\\end{document}\n", encoding="ascii",
+def _tex_preview(text, inline, *, use_xe=False):
+    """Render independently of OLE. Unicode text needs a local CJK font."""
+    mode = r"\textstyle " if inline else r"\displaystyle "
+    cjk = bool(re.search(r"[\u4e00-\u9fff]", text))
+    preamble = "\\documentclass[12pt]{article}\n\\usepackage{amsmath,amssymb}\n"
+    if cjk:
+        preamble += (
+            r"\usepackage{fontspec}" "\n"
+            r"\IfFontExistsTF{SimSun}{\newfontfamily\CJK{SimSun}}"
+            r"{\IfFontExistsTF{Noto Serif CJK SC}{\newfontfamily\CJK{Noto Serif CJK SC}}"
+            r"{\IfFontExistsTF{Songti SC}{\newfontfamily\CJK{Songti SC}}"
+            r"{\PackageError{mathtype}{A CJK serif font is required}{Install SimSun or Noto Serif CJK SC}}}}" "\n"
+        )
+        text = re.sub(r"\\text\s*\{([^{}]*[\u4e00-\u9fff][^{}]*)\}",
+                      lambda m: r"\text{\CJK " + m.group(1) + "}", text)
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        expression = "$" + mode + text + "$"
+        if use_xe:
+            # Ship a tightly sized page instead of clipping long equations at
+            # the edge of an article page. Fail before rasterizing huge pages.
+            content = (
+                r"\setbox0=\hbox{" + expression + "}\n"
+                r"\paperwidth=\dimexpr\wd0+8pt\relax" "\n"
+                r"\paperheight=\dimexpr\ht0+\dp0+8pt\relax" "\n"
+                r"\ifdim\paperwidth>790bp\PackageError{mathtype}{Preview too wide}{}\fi" "\n"
+                r"\ifdim\paperheight>790bp\PackageError{mathtype}{Preview too tall}{}\fi" "\n"
+                r"\hoffset=-1in\voffset=-1in" "\n"
+                r"\shipout\vbox{\special{papersize=\the\paperwidth,\the\paperheight}"
+                r"\kern4pt\hbox{\kern4pt\box0\kern4pt}\kern4pt}" "\n"
             )
-            commands = [
-                ["latex", "-no-shell-escape", "-interaction=batchmode", "-halt-on-error", "preview.tex"],
-                ["dvipng", "-D", "360", "-T", "tight", "-bg", "White", "-o", "preview.png", "preview.dvi"],
-            ]
-            for command in commands:
-                result = subprocess.run(command, cwd=tmp, stdin=subprocess.DEVNULL,
-                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                        timeout=20, env={**os.environ, "openin_any": "p", "openout_any": "p"})
-                if result.returncode:
-                    raise UnsupportedFormula(f"{command[0]} failed to render preview (exit {result.returncode})")
-            with Image.open(directory / "preview.png") as rendered:
-                _check_pixels(rendered)
-                image = rendered.convert("RGB")
+        else:
+            content = r"\noindent\hbox{" + expression + "}\n"
+        (directory / "preview.tex").write_text(
+            preamble + "\\tracinglostchars=3\n\\pagestyle{empty}\n\\begin{document}\n"
+            + content + "\\end{document}\n",
+            encoding="utf-8" if use_xe else "ascii",
+        )
+        compiler = "xelatex" if use_xe else "latex"
+        commands = [
+            [compiler, "-no-shell-escape", "-interaction=batchmode", "-halt-on-error", "preview.tex"],
+            (["pdftoppm", "-r", "360", "-f", "1", "-l", "1", "-singlefile", "-png", "preview.pdf", "preview"]
+             if use_xe else
+             ["dvipng", "-D", "360", "-T", "tight", "-bg", "White", "-o", "preview.png", "preview.dvi"]),
+        ]
+        for command in commands:
+            result = subprocess.run(command, cwd=tmp, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    timeout=20, env={**os.environ, "openin_any": "p", "openout_any": "p"})
+            if result.returncode:
+                raise UnsupportedFormula(f"{command[0]} failed to render preview (exit {result.returncode})")
+        with Image.open(directory / "preview.png") as rendered:
+            _check_pixels(rendered)
+            image = rendered.convert("RGB")
+    return image
+
+
+def _preview(source, inline):
+    cjk = bool(re.search(r"[\u4e00-\u9fff]", source))
+    latex = bool(shutil.which("latex") and shutil.which("dvipng")) and not cjk
+    xe = bool(shutil.which("xelatex") and shutil.which("pdftoppm"))
+    if cjk and not xe:
+        raise UnsupportedFormula("CJK preview requires xelatex, pdftoppm and a local CJK serif font")
+    if latex or xe:
+        text = _render_source(source)
+        image = _tex_preview(text, inline, use_xe=not latex)
     else:
+        text = _render_source(source, mathtext=True)
         from matplotlib.font_manager import FontProperties
         from matplotlib.mathtext import math_to_image
         import matplotlib
@@ -171,8 +218,14 @@ def validate_docx(path, expected):
     return True
 
 
-def build_docx(cases, out, title="MathType equation collection", per_page=5):
+def build_docx(cases, out, title="MathType equation collection", per_page=5, *, profile="oe", allow_equivalent=False, preview_renderer=None):
     """Compile a collection atomically. Return its path after structural validation."""
+    if profile not in ("legacy", "oe"):
+        raise ValueError("profile must be legacy or oe")
+    if allow_equivalent and profile != "oe":
+        raise ValueError("equivalence permission applies only to the OE profile")
+    if preview_renderer is not None and not callable(preview_renderer):
+        raise ValueError("preview_renderer must be callable")
     if type(per_page) is not int or per_page <= 0:
         raise ValueError("per_page must be a positive integer")
     if not isinstance(cases, (list, tuple)) or not 1 <= len(cases) <= _MAX_CASES:
@@ -198,9 +251,11 @@ def build_docx(cases, out, title="MathType equation collection", per_page=5):
             raise ValueError(f"Case {index}: duplicate id or invalid inline flag ({case_id})")
         seen.add(case_id)
         try:
-            body = compile_latex(case["latex"])
-            embedded = pack_ole(body, inline=inline)
-            preview, size = _preview(case["latex"], inline)
+            tex=case["latex"]
+            body=compile_latex(tex,profile=profile,allow_equivalent=allow_equivalent)
+            render_tex=display_tex(tex) if profile == "oe" else tex
+            embedded=pack_ole(body,inline=inline,oe_profile=profile=="oe")
+            preview,size=(preview_renderer or _preview)(render_tex,inline)
         except (UnsupportedFormula, subprocess.TimeoutExpired) as exc:
             raise UnsupportedFormula(f"Case {case_id}: {exc}") from exc
         size_total += len(embedded) + len(preview)
