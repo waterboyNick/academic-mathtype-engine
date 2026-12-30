@@ -27,7 +27,7 @@ class NativeTests(unittest.TestCase):
         for case in json.loads(golden_path.read_text(encoding='utf-8')):
             with self.subTest(latex=case['latex']):
                 body = bytes.fromhex(case['body_hex'])
-                blob = pack_ole(body)
+                blob = pack_ole(body, oe_profile=False)
                 self.assertEqual(read_body(blob), body)
                 native = self.cross_read(blob)[NATIVE]
                 self.assertEqual(native, read_equation(blob))

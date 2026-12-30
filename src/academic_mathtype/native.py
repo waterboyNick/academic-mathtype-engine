@@ -21,7 +21,7 @@ def _ansi(text):
     return struct.pack("<I", len(data)) + data
 
 
-def _template_slots(selector, variation):
+def _template_slots(selector, variation, *, historical=False):
     # Child record kinds in the supported writer dialect. Size switches may
     # appear between slots. A null LINE still occupies a slot.
     if 1 <= selector <= 5 and 0 < variation <= 3:
@@ -29,12 +29,16 @@ def _template_slots(selector, variation):
     slots = {10: (1, 1), 11: (1, 1), 13: (1,), 15: (1, 1, 1, 1),
              16: (1, 1, 1, 1), 17: (1, 1, 1, 1), 19: (1, 1, 1, 2), 20: (1, 1, 1, 2), 22: (1, 1, 1, 1),
              27: (1, 1), 28: (1, 1), 29: (1, 1, 1), 31: (1, 2), 33: (1, 2)}
+    if not historical:
+        # Standard native MTEF: the big operator sign is a direct CHAR and
+        # all script templates have two slots. Legacy data is read separately.
+        slots.update({15: (1,1,1,2), 16: (1,1,1,2), 17: (1,1,1,2), 23: (1,1,1), 29: (1,1)})
     if selector not in slots:
         raise ValueError(f"Unsupported MTEF template selector {selector}")
     return slots[selector]
 
 
-def _inspect_records(data, *, oe_fonts=False):
+def _inspect_records(data, *, oe_fonts=False, historical=False):
     """Walk record boundaries in the writer's MTEF 5 dialect, consuming all data."""
     pos = 0
     custom_styles = []
@@ -100,7 +104,7 @@ def _inspect_records(data, *, oe_fonts=False):
                 options, selector, variation, template_options = take(4)
                 if options or selector > 37 or variation & 128 or template_options:
                     raise ValueError("Unsupported MTEF TMPL record")
-                objects(depth + 1, "template", slots=_template_slots(selector, variation))
+                objects(depth + 1, "template", slots=_template_slots(selector, variation, historical=historical))
             elif tag == 4:
                 options, halign, valign = take(3)
                 if not oe_fonts or options or not 0 <= halign <= 5 or not 0 <= valign <= 4:
@@ -169,7 +173,7 @@ def pack_ole(body, *, inline=False, oe_profile=True):
     """Package compiled expression records as native MTEF inside CFB/OLE."""
     if not isinstance(body, bytes) or len(body) > MAX_BODY:
         raise ValueError("Expected at most 1 MiB of compiled MTEF records")
-    _inspect_records(body, oe_fonts=oe_profile)
+    _inspect_records(body, oe_fonts=oe_profile, historical=not oe_profile)
     mtef = _header(inline) + (oe_definitions(body) if oe_profile else DEFAULT_DEFINITIONS) + FULL_LINE + body + bytes(2)
     header = HEADER.pack(HEADER.size, 0x00020000, _clipboard_format(), len(mtef), 0, 0, 0, 0)
     streams = {
@@ -260,7 +264,13 @@ def _extract(blob):
     if len(body) > MAX_BODY:
         raise ValueError("MTEF body exceeds 1 MiB")
     explicit = mtef[:pos]
-    _inspect_records(body, oe_fonts=b"Times New Roman\0" in explicit and b"MT Extra\0" in explicit)
+    has_oe_fonts=b"Times New Roman\0" in explicit and b"MT Extra\0" in explicit
+    try:
+        _inspect_records(body, oe_fonts=has_oe_fonts)
+    except ValueError:
+        # Existing documents can still be opened for migration, but new
+        # standard objects are always validated against the corrected schema.
+        _inspect_records(body, oe_fonts=has_oe_fonts, historical=True)
     if body.startswith(bytes((8,6,0))) and b"Euclid Math One\0" not in explicit:
         raise ValueError("Missing Euclid Math One definition")
     if body.startswith(bytes((8,6,0,8,7,0))) and b"Euclid Math Two\0" not in explicit:

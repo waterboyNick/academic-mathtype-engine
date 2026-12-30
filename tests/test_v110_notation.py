@@ -56,8 +56,9 @@ class NotationTests(unittest.TestCase):
     def test_hyperbolic_functions_are_upright(self):
         for name in ("cosh", "sinh", "tanh", "coth"):
             with self.subTest(function=name):
-                self.assertEqual(compile_latex("\\" + name + " x"),
-                                 compile_latex(r"\mathrm{" + name + "}x"))
+                self.assertEqual(compile_latex("\\" + name + " x",profile="legacy"),
+                                 compile_latex(r"\mathrm{" + name + "}x",profile="legacy"))
+                self.assertEqual(compile_latex("\\" + name + " x")[:3],bytes((2,2,130)))
                 self.assertNotEqual(compile_latex("\\" + name + " x"),
                                     compile_latex(name + "x"))
 

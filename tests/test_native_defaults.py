@@ -61,20 +61,18 @@ class NativeDefaults(unittest.TestCase):
 
     def test_old_corpus_and_explicit_spacing(self):
         corpus = json.loads((Path(__file__).resolve().parents[1]/"validation"/"independent.json").read_text())
-        changes = []
+        # The historical corpus remains byte-exact when explicitly selected;
+        # canonical native encoding now has corrected slots, sizes and anchors.
+        from validation.semantic_audit import audit_ole
+        count = 0
         for row in corpus:
             if row["status"] == "reject":
                 continue
             tex = row["latex"]
-            old = compile_latex(tex,profile="legacy")
-            new = compile_latex(tex)
-            if old != new:
-                changes.append(row["id"])
-                # Only the known explicit spacing records can differ.
-                for code in (0xEF04,0xEF05,0xEF06,0xEF07):
-                    new = new.replace(bytes((2,0,0x98))+code.to_bytes(2,"little"),b"")
-                self.assertEqual(old,new)
-        self.assertEqual(len(changes),8)
+            with self.subTest(id=row["id"]):
+                audit_ole(tex, pack_ole(compile_latex(tex), inline=row["inline"]),row["inline"])
+                count += 1
+        self.assertGreater(count, 90)
         for command,code in ((r"\ ",0xEF04),(r"\quad",0xEF05),(r"\qquad",0xEF06),(r"\,",0xEF07)):
             self.assertIn(bytes((2,0,0x98))+code.to_bytes(2,"little"),compile_latex("a"+command+" b"))
 

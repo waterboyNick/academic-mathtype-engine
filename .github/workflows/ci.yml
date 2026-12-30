@@ -64,7 +64,7 @@ jobs:
           python - <<'PY'
           import os, tomllib
           version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
-          assert version in {"1.0.0", "1.1.0.dev0", "1.1.0", "1.1.1rc1"}
+          assert version in {"1.0.0", "1.1.0.dev0", "1.1.0", "1.1.1rc1", "1.1.1rc2"}
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print("version=" + version, file=out)
           PY
@@ -145,7 +145,7 @@ jobs:
           retention-days: 30
 
       - name: Build and smoke-test integrated source candidate (no publication)
-        if: steps.package_version.outputs.version == '1.1.1rc1'
+        if: steps.package_version.outputs.version == '1.1.1rc2'
         shell: bash
         run: |
           python -m build
@@ -154,6 +154,6 @@ jobs:
           py="$RUNNER_TEMP/native-candidate/bin/python"
           "$py" -m pip install --no-index --no-deps --force-reinstall dist/*.whl
           "$py" -m pip check
-          "$py" -c "import academic_mathtype as a; from importlib.metadata import version; assert a.__version__ == version('academic-mathtype-engine') == '1.1.1rc1'"
+          "$py" -c "import academic_mathtype as a; from importlib.metadata import version; assert a.__version__ == version('academic-mathtype-engine') == '1.1.1rc2'"
           "$py" -m academic_mathtype doctor
           AME_TEST_CJK=1 "$py" -m unittest discover -s tests -p test_native_defaults.py -v

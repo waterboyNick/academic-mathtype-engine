@@ -6,7 +6,7 @@ Generate a Word equation collection from LaTeX on Linux, macOS or Windows. Each 
 
 **1.1.0.** Extends the frozen 1.0.0 grammar with explicit prime superscripts, hyperbolic functions, `\varepsilon`, escaped `\%`, and fixes the standalone `\parallel` glyph in the native editor. See [1.1.0 acceptance and scope](docs/V110_NOTATION.md). The install command applies after the protected PyPI workflow succeeds.
 
-**1.1.1rc1 (latest GitHub source).** Default native MathType 7 fonts, script capitals, explicit spacing and extended mathematical notation are integrated into the existing API. See [native notation and validation scope](docs/V111_NATIVE.md). Desktop acceptance of newly generated objects and PyPI publication are pending.
+**1.1.1rc2 (latest GitHub source).** The default MathType 7 writer corrects simultaneous and nested scripts, explicit multi-line alignment anchors, native operator/limit templates and function starts. OE-style font assignments remain integrated into the existing API. See [native notation and validation scope](docs/V111_NATIVE.md). Desktop acceptance of newly generated objects and PyPI publication are pending.
 
 ## Install and generate
 

@@ -22,7 +22,9 @@ class Expr:
 class Size(IntEnum):
     FULL = 10
     SUBSCRIPT = 11
+    SUB2 = 12
     SYMBOL = 13
+    SUBSYMBOL = 14
 
 
 # Unicode characters and their optional 8-bit Adobe Symbol glyph positions.
@@ -39,8 +41,8 @@ GREEK_GLYPHS.update({letter.lower(): glyph.lower() for letter, glyph in GREEK_GL
 GREEK_GLYPHS.update({"ϕ": "j", "ϑ": "J", "ϖ": "v", "ς": "V"})
 
 
-def character(text, face, glyph=None, accent=None):
-    options = (4 if glyph is not None else 0) | (1 if accent else 0)
+def character(text, face, glyph=None, accent=None, function_start=False):
+    options = (4 if glyph is not None else 0) | (1 if accent else 0) | (2 if function_start else 0)
     data = struct.pack("<BBBH", 2, options, 128 + face, ord(text))
     if glyph is not None:
         data += bytes([glyph])
@@ -178,11 +180,15 @@ EXTRA = {
 # Explicit TeX spacing represented by native MTCode space records.
 SPACE_CODES = { ' ':0xEF04, 'quad':0xEF05, 'qquad':0xEF06, ',':0xEF07 }
 EXTRA['asterisk']=('*',2,None)
-def serialize_extended(n,style=3,comma=2):
+def serialize_extended(n,style=3,comma=2,size=Size.FULL):
     op,val,ch=n.operator,n.value,n.children
-    def w(v):return serialize_extended(v,style,comma)
+    def w(v):return serialize_extended(v,style,comma,size)
     def arg(v):return slot(None if v is None else w(v))
-    sub=bytes([Size.SUBSCRIPT]); large=bytes([Size.SYMBOL])
+    script_size=Size.SUBSCRIPT if size==Size.FULL else Size.SUB2
+    sub=bytes([script_size])
+    large=bytes([Size.SYMBOL if size==Size.FULL else Size.SUBSYMBOL])
+    def script(v):return slot(None if v is None else serialize_extended(v,style,comma,script_size))
+    def restored(data):return data+bytes([size])
     if op=='list':
         out=[];i=0
         while i<len(ch):
@@ -201,24 +207,30 @@ def serialize_extended(n,style=3,comma=2):
     if op=='letter':
         if style==7 and val.isascii() and val.isdigit():return character(val,7)
         return symbol(val,style,comma)
-    if op=='style':return serialize_extended(ch[0],STYLES[val],comma)
-    if op=='function':return b''.join(character(c,2) for c in val)
+    if op=='style':return serialize_extended(ch[0],STYLES[val],comma,size)
+    if op=='function':return b''.join(character(c,2,function_start=i==0) for i,c in enumerate(val))
     if op=='fraction':return template(11,0,*map(arg,ch))
-    if op=='sqrt':return template(10,0,arg(ch[0]),sub,slot(None),restore=True)
+    if op=='sqrt':return restored(template(10,0,arg(ch[0]),sub,slot(None)))
     if op=='scripts':
         base,low,up=ch;both=low is not None and up is not None
         sel=29 if both else 27 if up is None else 28
-        slots=([slot(None)] if both else [])+[arg(low),arg(up)]
-        return w(base)+template(sel,0,sub,*slots,restore=True)
+        # tmSUB, tmSUP and tmSUBSUP all have exactly two slots, lower
+        # then upper; the combined template has no leading null slot.
+        return w(base)+restored(template(sel,0,sub,script(low),script(up)))
     if op=='fence':
         left,inner,right=ch;variation=int(bool(left))+2*int(bool(right))
         return template(FENCES[val],variation,arg(inner),*[character(mark,22) for mark in (left,right) if mark])
+    if op=='matrix' and val=='aligned':
+        # MTEF PILE, relational horizontal alignment. MTCode EF00 with
+        # fnMARKER (23) has zero printed width and overrides auto alignment.
+        anchor=character(chr(0xEF00),23)
+        return bytes([4,0,4,1])+b''.join(slot(w(left)+anchor+w(right)) for left,right in ch)+bytes(1)
     if op=='matrix' and val=='binom':
         return bytes([4,0,2,1])+b''.join(slot(w(row[0])) for row in ch)+b'\x00'
     if op=='matrix':
-        rows,cols=len(ch),len(ch[0]);halign=4 if val=='aligned' else 2 if val=='binom' else 1
+        rows,cols=len(ch),len(ch[0]);halign=1
         hdr=bytes([5,0,1,halign,1,rows,cols])+bytes((rows+4)//4+(cols+4)//4)
-        return hdr+b''.join(slot(serialize_extended(cell,style,3 if val=='cases' else comma) or None) for row in ch for cell in row)+bytes(1)
+        return hdr+b''.join(slot(serialize_extended(cell,style,3 if val=='cases' else comma,size) or None) for row in ch for cell in row)+bytes(1)
     if op=='accent':
         inner=ch[0]
         while inner.operator=='list' and len(inner.children)==1:inner=inner.children[0]
@@ -230,13 +242,15 @@ def serialize_extended(n,style=3,comma=2):
         if val in ('vec','overrightarrow'):return template(31,2,content,character('\u20d7',22))
         raise UnsupportedFormula('Unsupported extended accent target '+val)
     if op=='limit':
-        return template(22,0x50,slot(None),sub,arg(ch[0]),slot(None),large,slot(w(Expr('function',val))),restore=True)
+        # Native tmLIM has a base LINE followed by lower and upper limits,
+        # as observed in MathType 7 max/min specimens.
+        return restored(template(23,0x10,slot(w(Expr('function',val))),sub,script(ch[0]),slot(None)))
     if op=='operator':
         low,up,operand=ch
         sel,variation,c={'int':(15,1,'∫'),'sum':(16,64,'∑'),'prod':(17,64,'∏'),'bigcup':(19,64,'∪'),'bigcap':(20,64,'∩')}[val]
-        if up is not None:variation|=0x30
-        elif low is not None:variation|=0x10
+        if up is not None:variation|=0x20
+        if low is not None:variation|=0x10
         sign=character(c,11,0x55 if val=='bigcup' else 0x49) if val in ('bigcup','bigcap') else symbol(c,style,comma)
-        return template(sel,variation,arg(operand),sub,arg(low),arg(up),large,(sign if val in ("bigcup","bigcap") else slot(sign)),restore=True)
+        return restored(template(sel,variation,arg(operand),sub,script(low),script(up),large,sign))
     raise UnsupportedFormula('Unsupported compatibility AST '+op)
 

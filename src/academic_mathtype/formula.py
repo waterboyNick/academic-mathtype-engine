@@ -230,10 +230,11 @@ class _ExtendedReader(_Reader):
             if sep==r'\end':break
         if self.environment_name()!=env:raise self.error('Mismatched environment name')
         if env=='aligned':
-            # One relation-aligned native matrix column; each TeX alignment cell
-            # is retained in source order, without dropping a relation or term.
+            # Keep the two cells separate until native PILE serialization.
+            # The explicit & anchor is semantically significant even if a row
+            # has multiple relations, starts with +, or has an empty left cell.
             if len(rows[0])!=2:raise self.error('Expected two aligned columns')
-            return Expr('matrix','aligned',tuple((Expr('list',children=tuple(c for cell in row for c in cell.children)),) for row in rows))
+            return Expr('matrix','aligned',tuple(rows))
         table=Expr('matrix',env,tuple(rows));left,right=MATRIX_FENCES[env]
         return self.fence(left,table,right) if left else table
     def atom(self,depth):
@@ -303,12 +304,6 @@ def compile_latex(s, *, profile="oe", allow_equivalent=False):
         raise UnsupportedFormula("Expected a LaTeX string")
     if display_tex(s) != s and not allow_equivalent:
         raise UnsupportedFormula("Unsupported exact glyph; explicit equivalence permission required")
-    # For already verified ordinary notation preserve the released MTEF body.
-    if not re.search(r'\\(?:quad(?![A-Za-z])|qquad(?![A-Za-z])|enspace(?![A-Za-z])|[,;! ])|\\mathbf\s*(?:\{[0-9]+\}|[0-9])',s):
-        try:
-            return _compile_legacy(s)
-        except UnsupportedFormula:
-            pass
     reader = _ExtendedReader(s)
     ast = reader.sequence(set(), 0)
     if reader.look() is not None:

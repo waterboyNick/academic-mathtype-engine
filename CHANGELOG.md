@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1rc2 — native structural regression candidate
+
+- Correct simultaneous script templates to two slots, lower then upper, with no extra leading null slot; propagate SUB2 and restore the enclosing size in nested scripts.
+- Preserve explicit TeX alignment cells as native relational PILE rows with zero-width MTCode EF00 / fnMARKER anchors.
+- Use direct native operator signs, separate upper/lower variation flags, and native tmLIM for min/max/lim. Preserve function-start flags.
+- Route all standard notation through the corrected canonical writer; historical 1.1.0 bytes remain available explicitly.
+- Add independent OLE semantic decoding, synthetic structural/mutation tests and verification of the existing public corpus. New desktop round-trip and PyPI publication remain pending.
+
 ## 1.1.1rc1 — integrated native-font candidate
 
 - Make explicit standard MathType 7 font and style assignments the default for the existing Python and CLI interfaces.
