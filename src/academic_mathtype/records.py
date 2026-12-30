@@ -225,6 +225,9 @@ def serialize_extended(n,style=3,comma=2,size=Size.FULL):
         # fnMARKER (23) has zero printed width and overrides auto alignment.
         anchor=character(chr(0xEF00),23)
         return bytes([4,0,4,1])+b''.join(slot(w(left)+anchor+w(right)) for left,right in ch)+bytes(1)
+    if op=='matrix' and val=='gathered':
+        # Native centered PILE; nested anchored derivations remain editable.
+        return bytes([4,0,2,1])+b''.join(slot(w(row[0])) for row in ch)+bytes(1)
     if op=='matrix' and val=='binom':
         return bytes([4,0,2,1])+b''.join(slot(w(row[0])) for row in ch)+b'\x00'
     if op=='matrix':

@@ -61,10 +61,10 @@ def expected_letter(c, style, comma):
     else: face=style
     return char(c,face)
 
-def expected(n, style=3, comma=2):
+def expected(n, style=3, comma=2, alignment="auto"):
     if n is None: return None
     op,val,ch=n.operator,n.value,n.children
-    def ex(v): return expected(v,style,comma)
+    def ex(v): return expected(v,style,comma,alignment)
     if op=="list":
         result=[]
         for x in ch: result.extend(ex(x))
@@ -78,7 +78,7 @@ def expected(n, style=3, comma=2):
     if op=="space": return (("space",SPACE[val]),)
     if op=="function": return tuple(("funcstart",c) if i==0 else char(c,2) for i,c in enumerate(val))
     if op=="cjktext": return tuple(char(c,12) for c in val)
-    if op=="style": return expected(ch[0],STYLE[val],comma)
+    if op=="style": return expected(ch[0],STYLE[val],comma,alignment)
     if op=="scripts":
         base,low,up=ch
         sel=29 if low is not None and up is not None else 28 if up is not None else 27
@@ -95,9 +95,31 @@ def expected(n, style=3, comma=2):
         return (("fence",FENCES[val],left,ex(inner),right),)
     if op=="matrix":
         if val=="aligned":
-            return (("aligned",tuple((ex(left),ex(right)) for left,right in ch)),)
-        if val=="binom": return (("binom",tuple(ex(row[0]) for row in ch)),)
-        return (("matrix",len(ch),len(ch[0]),tuple(expected(cell,style,3 if val=="cases" else comma) or () for row in ch for cell in row)),)
+            cells=tuple((ex(left),ex(right)) for left,right in ch)
+            if alignment=="relational":
+                return (("aligned",cells),)
+            # Independent grouping oracle: operate on decoded semantic cells,
+            # not on the writer's AST layout helpers.
+            batches=[]
+            for cell in cells:
+                continuation=all(x[0]=="space" for x in cell[0])
+                if not continuation or not batches:
+                    batches.append([cell])
+                else:
+                    batches[-1].append(cell)
+            centered=[]
+            for batch in batches:
+                if len(batch)>1 or all(x[0]=="space" for x in batch[0][0]):
+                    item=(("aligned",tuple(batch)),)
+                    if len(batches)==1:
+                        return item
+                    centered.append(item)
+                else:
+                    left,right=batch[0]
+                    centered.append(normalize(left+right))
+            return (("center",tuple(centered)),)
+        if val in ("binom","gathered"): return (("center",tuple(ex(row[0]) for row in ch)),)
+        return (("matrix",len(ch),len(ch[0]),tuple(expected(cell,style,3 if val=="cases" else comma,alignment) or () for row in ch for cell in row)),)
     if op=="accent":
         inner=ex(ch[0]); a=ACCENT[val]
         if len(inner)==1 and inner[0][0]=="char" and inner[0][1].isascii() and inner[0][1].isalpha() and val not in ("vec","overrightarrow","overline"):
@@ -218,8 +240,8 @@ def decode_sequence(raw,size=10):
                     j=row.index(MARK);cells.append((row[:j],row[j+1:]))
                 out.append(("aligned",tuple(cells)))
             elif h==2:
-                fail(len(decoded)==2 and all(MARK not in x for x in decoded),"Invalid binomial pile")
-                out.append(("binom",tuple(decoded)))
+                fail(all(MARK not in x for x in decoded),"Unexpected direct marker in centered PILE")
+                out.append(("center",tuple(decoded)))
             else:raise ValueError("Unexpected PILE alignment")
             continue
         if typ=="matrix":
@@ -270,10 +292,10 @@ def decode_sequence(raw,size=10):
         else:raise ValueError(f"Unknown template {sel}")
     return normalize(tuple(out))
 
-def audit_body(source,body):
+def audit_body(source,body,*,alignment="auto"):
     reader=_ExtendedReader(display_tex(source))
     tree=reader.sequence(set(),0)
-    exp=expected(tree)
+    exp=expected(tree,alignment=alignment)
     parser=Decoder(body);raw=parser.records(terminated=False)
     fonts=[]
     while raw and raw[0][0]=="font":fonts.append(raw[0][1]);raw=raw[1:]
@@ -283,7 +305,7 @@ def audit_body(source,body):
         raise ValueError(f"Semantic tree mismatch\nEXPECTED {exp!r}\nACTUAL {actual!r}")
     return actual
 
-def audit_ole(source,blob,inline):
+def audit_ole(source,blob,inline,*,alignment="auto"):
     with olefile.OleFileIO(BytesIO(blob),raise_defects=olefile.DEFECT_INCORRECT) as obj:
         fail(obj.root.clsid.lower()=="0002ce03-0000-0000-c000-000000000046","Wrong native OLE CLSID")
         fail(not obj.parsing_issues,"Compound file parsing issues")
@@ -300,4 +322,4 @@ def audit_ole(source,blob,inline):
         fail(b"Euclid Math One\0" in mtef[:root],"Missing script font")
     if body.startswith(bytes((8,6,0,8,7,0))):
         fail(b"Euclid Math Two\0" in mtef[:root],"Missing set-symbol font")
-    return audit_body(source,body)
+    return audit_body(source,body,alignment=alignment)

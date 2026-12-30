@@ -1,4 +1,4 @@
-# 1.1.1rc2 native defaults
+# 1.1.1rc3 native defaults
 
 The existing public entry points compile and package fully editable embedded
 Equation.DSMT4 objects. No extra module, profile import, binary template, or
@@ -48,6 +48,28 @@ private manuscript is needed for the standard defaults.
   documented in the [transpect MathType decoder](https://github.com/transpect/mathtype-extension/blob/c1f788c7857802193220d370894ae52a2ce40d6c/xsl/transform/char.xsl).
   The private source documents are not committed.
 
+## Equation-group layout (rc3)
+
+The default `alignment="auto"` applies to the existing APIs and CLI. A two-cell
+`aligned` row with its own nonempty left-hand side starts an independent
+expression; subsequent rows with a visibly empty left cell are continuation
+lines of that expression. Each independent row (or continuation group) is
+centered as a native horizontal-center PILE. The continuation group retains
+its original relational PILE (including explicit zero-width anchor records).
+For a mixed group the relational PILE is nested in the centered PILE; all
+rows remain in one editable OLE object. Matrix and cases cells are unchanged.
+An explicit `gathered` environment is also accepted.
+
+For exceptional author-directed alignment, use
+`compile_latex(tex, alignment="relational")` or pass
+`alignment="relational"` to `build_docx`, as a per-case JSON field, or
+`--alignment relational` in the CLI. This retains all original anchors.
+The automatic rule is structural and does not infer equivalence of
+different left-hand expressions. Public `layout_tex` generates matching
+preview TeX by editing only the parser-identified environment/anchor
+delimiters; nested matrices and cases are preserved. It is intended for
+preview generation, while compilation receives the original source.
+
 ## Validation
 
 `tests/test_native_defaults.py` uses independently stated alphabet code points,
@@ -62,12 +84,12 @@ The independent test-side decoder in `validation/semantic_audit.py` cross-reads
 OLE using olefile, parses actual MTEF records, and compares their full
 semantic tree against the source grammar, including characters/font positions,
 script and limit slots, nesting sizes, and the explicit alignment marker in
-each row. Mutation tests reject the old extra script slot, wrong limit contents,
+each relational row, and centered PILE grouping with an independently defined oracle. Mutation tests reject the old extra script slot, wrong limit contents,
 lost or moved anchors, incorrect nested sizes and dropped characters. This is
 a restricted decoder for the supported grammar, not a general MathType parser.
 It runs automatically against synthetic structures and the public regression
 corpus; a private 486-equation manuscript was also independently checked,
-486/486 objects passing the corrected semantic audit. No manuscript content
+486/486 objects passing the corrected semantic audit, with 19 layout changes (18 centered, one mixed) and 467 untouched native objects. The associated preview and geometry checks preserved all non-equation document parts. No manuscript content
 or proprietary font files are distributed.
 
 Native records and previews are independently generated; structural validation

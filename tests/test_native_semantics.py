@@ -53,9 +53,9 @@ class NativeSemanticTests(unittest.TestCase):
         ]
         tex=CASES[16];body=compile_latex(tex)
         anchor=bytes.fromhex("02009700ef")
-        self.assertEqual(body.count(anchor),3)
+        self.assertEqual(body.count(anchor),2)
         mutations.extend([(tex,body.replace(anchor,b"",1)),
                           (tex,body.replace(bytes((4,0,4,1)),bytes((4,0,2,1)),1)),
-                          (tex,compile_latex(r"\begin{aligned}a=&b+c\\longname&=d\\&+e\end{aligned}"))])
+                          (tex,compile_latex(tex,alignment="relational"))])
         for tex,broken in mutations:
             with self.subTest(tex=tex),self.assertRaises(ValueError): audit_body(tex,broken)

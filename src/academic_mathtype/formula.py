@@ -187,6 +187,10 @@ def _compile_legacy(s):
 
 # Extended grammar integrated into the canonical compiler.
 class _ExtendedReader(_Reader):
+    def __init__(self, source):
+        super().__init__(source)
+        self.aligned_spans = []
+
     def arg(self, depth):
         return self.braced(depth) if self.look()=='{' else self.atom(depth+1)
     def sequence(self, stops, depth):
@@ -216,25 +220,35 @@ class _ExtendedReader(_Reader):
             items.append(item)
         return Expr('list',children=tuple(items))
     def matrix(self,depth):
+        begin = self.tokens[self.position-1].start()
         env=self.environment_name()
-        if env not in MATRIX_FENCES and env!='aligned':
+        begin_end=self.tokens[self.position-1].end()
+        if env not in MATRIX_FENCES and env not in ('aligned','gathered'):
             raise self.error('Unsupported environment '+env)
-        rows=[];row=[]
+        rows=[];row=[];spans=[];amps=[];row_start=begin_end
         while True:
-            row.append(self.sequence({'&',r'\\',r'\end'},depth+1))
+            row.append(self.sequence({'&',r"\\",r'\end'},depth+1))
             if len(row)>12 or len(rows)>=12:raise self.error('Matrix exceeds 12 by 12')
             sep=self.consume()
-            if sep=='&':continue
+            token=self.tokens[self.position-1]
+            if sep=='&':
+                amps.append((token.start(),token.end()))
+                continue
             if rows and len(rows[0])!=len(row):raise self.error('Unequal matrix row lengths')
             rows.append(tuple(row));row=[]
-            if sep==r'\end':break
+            spans.append((row_start,token.start(),tuple(amps)))
+            amps=[];row_start=token.end()
+            if sep==r'\end':
+                end_start=token.start()
+                break
         if self.environment_name()!=env:raise self.error('Mismatched environment name')
         if env=='aligned':
-            # Keep the two cells separate until native PILE serialization.
-            # The explicit & anchor is semantically significant even if a row
-            # has multiple relations, starts with +, or has an empty left cell.
             if len(rows[0])!=2:raise self.error('Expected two aligned columns')
+            self.aligned_spans.append((begin,begin_end,end_start,self.tokens[self.position-1].end(),tuple(spans),tuple(rows)))
             return Expr('matrix','aligned',tuple(rows))
+        if env=='gathered':
+            if len(rows[0])!=1:raise self.error('Expected one gathered column')
+            return Expr('matrix','gathered',tuple(rows))
         table=Expr('matrix',env,tuple(rows));left,right=MATRIX_FENCES[env]
         return self.fence(left,table,right) if left else table
     def atom(self,depth):
@@ -288,12 +302,96 @@ def display_tex(tex):
         r'\Longleftrightarrow', r'\Leftrightarrow')
 
 
-def compile_latex(s, *, profile="oe", allow_equivalent=False):
+def _empty_cell(node):
+    """A continuation has no visible left-hand expression (including {} or spaces)."""
+    return node.operator == "space" or (
+        node.operator == "list" and all(_empty_cell(c) for c in node.children))
+
+
+def _row_groups(rows, alignment):
+    """Partition independent rows and their contiguous continuation lines.
+
+    A nonempty left cell starts a new equation. An empty left cell resumes
+    the preceding equation at the explicit TeX anchor. This conservative rule
+    avoids guessing equivalence of different left-hand expressions. A caller
+    can explicitly request the original relational behavior.
+    """
+    if alignment == "relational":
+        return [(0, len(rows), True)]
+    groups = []
+    start = 0
+    for i in range(1, len(rows)):
+        if not _empty_cell(rows[i][0]):
+            groups.append((start, i, i-start > 1 or _empty_cell(rows[start][0])))
+            start = i
+    groups.append((start, len(rows), len(rows)-start > 1 or _empty_cell(rows[start][0])))
+    return groups
+
+
+def _layout_tree(node, alignment):
+    def descend(x):
+        if isinstance(x, Expr):
+            return _layout_tree(x, alignment)
+        if isinstance(x, tuple):
+            return tuple(descend(t) for t in x)
+        return x
+    children = tuple(descend(c) for c in node.children)
+    if node.operator != "matrix" or node.value != "aligned":
+        return Expr(node.operator, node.value, children)
+    groups = _row_groups(children, alignment)
+    if len(groups)==1 and groups[0][2]:
+        return Expr("matrix","aligned",children)
+    rows = []
+    for start, end, anchored in groups:
+        if anchored:
+            row = Expr("matrix","aligned",children[start:end])
+        else:
+            left,right = children[start]
+            row = Expr("list",children=left.children + right.children)
+        rows.append((row,))
+    return Expr("matrix","gathered",tuple(rows))
+
+
+def layout_tex(tex, *, alignment="auto"):
+    """Return preview TeX with the same row groups as the native compiler.
+
+    Only alignment delimiters are changed; literal math tokens and order are
+    preserved. No TeX execution, source regex splitting, or guessing of nested
+    matrix/cases delimiters is involved. Use alignment="relational" to retain
+    every explicit & anchor.
+    """
+    if alignment not in ("auto","relational"):
+        raise ValueError("alignment must be auto or relational")
+    tex = display_tex(tex)
+    reader = _ExtendedReader(tex)
+    reader.sequence(set(),0)
+    edits = []
+    for begin,begin_end,end_start,end,spans,rows in reader.aligned_spans:
+        groups = _row_groups(rows, alignment)
+        if len(groups)==1 and groups[0][2]:
+            continue
+        edits.extend([(begin,begin_end,r"\begin{gathered}"),
+                      (end_start,end,r"\end{gathered}")])
+        for start,stop,anchored in groups:
+            if anchored:
+                edits.extend([(spans[start][0],spans[start][0],r"\begin{aligned}"),
+                              (spans[stop-1][1],spans[stop-1][1],r"\end{aligned}")])
+            else:
+                edits.extend((a,b," ") for a,b in spans[start][2])
+    # Right-to-left edits retain exact source offsets, including nested groups.
+    for a,b,replacement in sorted(edits, key=lambda e:(e[0],e[1]),reverse=True):
+        tex=tex[:a]+replacement+tex[b:]
+    return tex
+
+
+def compile_latex(s, *, profile="oe", allow_equivalent=False, alignment="auto"):
     """Compile standard MathType 7 records (OE font assignments) by default.
 
     profile="legacy" is the immutable 1.1.0 dialect for exact historical
     reproduction. Unverified equivalents require explicit authorization.
     """
+    if alignment not in ("auto","relational"):
+        raise ValueError("alignment must be auto or relational")
     if profile not in ("oe", "legacy"):
         raise ValueError("profile must be oe or legacy")
     if profile == "legacy":
@@ -308,7 +406,7 @@ def compile_latex(s, *, profile="oe", allow_equivalent=False):
     ast = reader.sequence(set(), 0)
     if reader.look() is not None:
         raise reader.error("Trailing input")
-    body = serialize_extended(ast)
+    body = serialize_extended(_layout_tree(ast, alignment))
     # Fixed font-style indices: Euclid Math One = -1, Euclid Math Two = -2.
     uses_one = bool(re.search(r'\\(?:mathcal|setminus)\b',s))
     uses_two = r'\subsetneq' in s

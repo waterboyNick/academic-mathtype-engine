@@ -26,6 +26,8 @@ def _commands():
     build.add_argument("--overwrite", action="store_true")
     build.add_argument("--allow-equivalent", action="store_true",
                        help="Explicitly allow bold 1 and short double-arrow equivalents")
+    build.add_argument("--alignment", choices=("auto","relational"), default="auto",
+                       help="Center independent rows; relational retains every explicit anchor")
     build.add_argument("--legacy", action="store_true", help="Reproduce the historical 1.1.0 dialect")
 
     check = sub.add_parser("validate", help="Validate embedded equation objects and previews")
@@ -47,7 +49,7 @@ def _build(args):
         raise ValueError("Equation collection JSON exceeds 2 MiB")
     cases = json.loads(data.decode("utf-8-sig"))
     options = dict(title=args.title, per_page=args.per_page,
-                   profile="legacy" if args.legacy else "oe", allow_equivalent=args.allow_equivalent)
+                   profile="legacy" if args.legacy else "oe", allow_equivalent=args.allow_equivalent, alignment=args.alignment)
     if args.overwrite:
         build_docx(cases, args.output, **options)
     else:

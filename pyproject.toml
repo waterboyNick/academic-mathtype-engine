@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-mathtype-engine"
-version = "1.1.1rc2"
+version = "1.1.1rc3"
 description = "Generate embedded MathType-compatible equation objects in Word documents from LaTeX"
 readme = "README.md"
 requires-python = ">=3.10"

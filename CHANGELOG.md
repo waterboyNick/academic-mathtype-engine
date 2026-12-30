@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1rc3 — centered equation-group layout
+
+- Default independently defined rows to a native centered PILE; preserve explicit relational anchors within contiguous derivation continuations. Mixed groups nest the derivation PILE inside a centered PILE.
+- Generate the display preview from the same layout plan; support explicit gathered rows and an opt-in `alignment="relational"` override in Python, JSON and CLI.
+- Keep the OE font profile, 1.1.0 legacy bytes, native templates and math semantics unchanged. Add independent decoding and layout mutations plus synthetic preview regression.
+- Private manuscript regression: 486/486 semantic checks; 19 layout updates, 467 native objects and previews byte-identical. No private source content is committed. Windows Word/MathType desktop acceptance and registry publication remain pending.
+
 ## 1.1.1rc2 — native structural regression candidate
 
 - Correct simultaneous script templates to two slots, lower then upper, with no extra leading null slot; propagate SUB2 and restore the enclosing size in nested scripts.

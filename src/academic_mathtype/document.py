@@ -18,7 +18,7 @@ from docx.shared import Mm, Pt
 from lxml import etree as ET
 from PIL import Image, ImageChops
 
-from .formula import COMMAND_SYMBOL, LEXEME, UnsupportedFormula, compile_latex, display_tex
+from .formula import COMMAND_SYMBOL, LEXEME, UnsupportedFormula, compile_latex, layout_tex
 from .native import pack_ole, read_equation
 from .opc import MAX_PACKAGE, O, OLE_TYPE, PROG_ID, R, V, W, equation_parts, open_package, replace_file, tag
 
@@ -218,7 +218,7 @@ def validate_docx(path, expected):
     return True
 
 
-def build_docx(cases, out, title="MathType equation collection", per_page=5, *, profile="oe", allow_equivalent=False, preview_renderer=None):
+def build_docx(cases, out, title="MathType equation collection", per_page=5, *, profile="oe", allow_equivalent=False, preview_renderer=None, alignment="auto"):
     """Compile a collection atomically. Return its path after structural validation."""
     if profile not in ("legacy", "oe"):
         raise ValueError("profile must be legacy or oe")
@@ -252,8 +252,8 @@ def build_docx(cases, out, title="MathType equation collection", per_page=5, *, 
         seen.add(case_id)
         try:
             tex=case["latex"]
-            body=compile_latex(tex,profile=profile,allow_equivalent=allow_equivalent)
-            render_tex=display_tex(tex) if profile == "oe" else tex
+            body=compile_latex(tex,profile=profile,allow_equivalent=allow_equivalent,alignment=case.get("alignment",alignment))
+            render_tex=layout_tex(tex,alignment=case.get("alignment",alignment)) if profile == "oe" else tex
             embedded=pack_ole(body,inline=inline,oe_profile=profile=="oe")
             preview,size=(preview_renderer or _preview)(render_tex,inline)
         except (UnsupportedFormula, subprocess.TimeoutExpired) as exc:
