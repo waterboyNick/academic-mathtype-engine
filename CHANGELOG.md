@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1rc1 — integrated native-font candidate
+
+- Make explicit standard MathType 7 font and style assignments the default for the existing Python and CLI interfaces.
+- Encode script capitals A–Z with native MTCode and Euclid Math One font positions; define Euclid Math Two only when needed. Add native large union/intersection templates, set-difference and strict subset symbols, ellipsis, script ell, condition bar, and verified explicit spaces.
+- Support single-letter accents, prime embellishments, bold digits, binomial coefficients, relation-aligned rows, upright operators, and bounded literal CJK text.
+- Preserve the previous dialect and font defaults through the historical `profile="legacy"` / `--legacy` option. Unverified glyph equivalents remain opt-in.
+- Extend record validation and independent previews, including XeLaTeX/Poppler for CJK. No private manuscripts, installed font binaries or separate compatibility module are included.
+- Source candidate only. Windows Word/MathType open-edit-save-reopen acceptance for the new output and protected package publication remain pending.
+
 ## 1.1.0
 
 - Add explicit `\prime` superscripts and `\cosh`, `\sinh`, `\tanh`, `\coth`.

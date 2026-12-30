@@ -6,12 +6,14 @@
 
 **1.1.0。** 在已冻结的 1.0.0 基础上增加显式上标撇号、双曲函数、`\varepsilon`、转义百分号 `\%`，并修复 `\parallel` 在 MathType 编辑窗口中的缺字问题。详见 [1.1.0 验收记录](docs/V110_NOTATION.md)。PyPI 安装命令须在受保护的发布工作流成功后使用。
 
+**1.1.1rc1（GitHub 最新源码）。** 引擎默认采用显式 MathType 7 原生字体配置，统一支持花体、明确间距及新增数学结构，直接走原有 API 和 CLI，无需额外模块。详见 [原生符号与验证范围](docs/V111_NATIVE.md)。新版 Windows Word/MathType 桌面编辑验收和 PyPI 发布仍待完成。
+
 ## 安装与使用
 
-使用 Python 3.10 或更高版本，在虚拟环境中从 PyPI 安装。
+使用 Python 3.10 或更高版本，在虚拟环境中直接安装 GitHub 最新整合版。
 
 ```sh
-python -m pip install academic-mathtype-engine==1.1.0
+python -m pip install --upgrade "git+https://github.com/waterboyNick/academic-mathtype-engine.git@main"
 academic-mathtype doctor
 ```
 
@@ -47,7 +49,9 @@ CLI 输入为 UTF-8 JSON 数组，字段见示例。JSON 字符串中的 LaTeX �
 
 支持部分希腊字母与数学符号、函数、上下标、分式、平方根、重音、向量、字体、围栏、矩阵、分段函数、积分、求和、连乘和下极限。大型算子的复合操作数请加花括号，例如 `\sum_{i=1}^{n}{a_i-b_i}`。当前边界包括单式 700 个词法单元、矩阵 12 × 12、原生表达式数据 1 MiB。任意宏、指定次数的根式及未列出的环境会触发错误。
 
-完整预览需要 TeX 环境提供 `latex`、`amsmath`、`amssymb` 和 `dvipng`。缺少命令时使用 Matplotlib mathtext，适用于较简单的公式。生成失败时查看错误中的公式 ID。使用 `doctor` 检查原生数据往返和 TeX 命令路径。未支持语法或预览失败会终止生成。
+完整预览需要 LaTeX、amsmath/amssymb 与 dvipng，或 XeLaTeX 和 Poppler（pdftoppm）。公式内中文另需本地中文衬线字体，例如宋体或 Noto Serif CJK SC。 缺少工具时，简单公式可使用 Mathtext；无法可靠预览的公式会停止生成并报错。
+
+历史 PyPI 稳定版仍为 1.1.0。默认直接使用原有 API。仅复现历史字节时才需指定编译/生成参数 `profile="legacy"`，封装参数 `oe_profile=False`（CLI 为 `--legacy`）。双线体 1、长双向箭头的等义替换需显式授权 `allow_equivalent=True`（CLI 为 `--allow-equivalent`）。
 
 ## 验证与贡献
 

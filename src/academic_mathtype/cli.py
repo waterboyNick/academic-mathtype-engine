@@ -24,6 +24,9 @@ def _commands():
     build.add_argument("--title", default="MathType equation collection")
     build.add_argument("--per-page", type=int, default=5)
     build.add_argument("--overwrite", action="store_true")
+    build.add_argument("--allow-equivalent", action="store_true",
+                       help="Explicitly allow bold 1 and short double-arrow equivalents")
+    build.add_argument("--legacy", action="store_true", help="Reproduce the historical 1.1.0 dialect")
 
     check = sub.add_parser("validate", help="Validate embedded equation objects and previews")
     check.add_argument("document", type=Path)
@@ -43,7 +46,8 @@ def _build(args):
     if len(data) > 2 * 1024 * 1024:
         raise ValueError("Equation collection JSON exceeds 2 MiB")
     cases = json.loads(data.decode("utf-8-sig"))
-    options = dict(title=args.title, per_page=args.per_page)
+    options = dict(title=args.title, per_page=args.per_page,
+                   profile="legacy" if args.legacy else "oe", allow_equivalent=args.allow_equivalent)
     if args.overwrite:
         build_docx(cases, args.output, **options)
     else:
@@ -66,13 +70,14 @@ def main(argv=None):
             validate_docx(args.document, args.expected)
             print(f"Structural validation passed: {args.document}")
         elif args.command == "doctor":
-            body = compile_latex(r"\frac{x_i}{2}")
+            body = compile_latex(r"\mathcal{K}+\frac{x_i}{2}")
             if read_body(pack_ole(body)) != body:
                 raise ValueError("Native equation self-test failed")
             print(json.dumps({
-                "version": __version__, "backend": "independent",
+                "version": __version__, "backend": "independent", "font_profile": "standard-MathType-7",
                 "native_round_trip": "passed", "latex": shutil.which("latex"),
-                "dvipng": shutil.which("dvipng"),
+                "dvipng": shutil.which("dvipng"), "xelatex": shutil.which("xelatex"),
+                "pdftoppm": shutil.which("pdftoppm"),
             }, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:

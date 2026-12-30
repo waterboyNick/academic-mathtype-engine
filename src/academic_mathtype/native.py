@@ -27,16 +27,17 @@ def _template_slots(selector, variation):
     if 1 <= selector <= 5 and 0 < variation <= 3:
         return (1,) + (2,) * variation.bit_count()
     slots = {10: (1, 1), 11: (1, 1), 13: (1,), 15: (1, 1, 1, 1),
-             16: (1, 1, 1, 1), 17: (1, 1, 1, 1), 22: (1, 1, 1, 1),
+             16: (1, 1, 1, 1), 17: (1, 1, 1, 1), 19: (1, 1, 1, 2), 20: (1, 1, 1, 2), 22: (1, 1, 1, 1),
              27: (1, 1), 28: (1, 1), 29: (1, 1, 1), 31: (1, 2), 33: (1, 2)}
     if selector not in slots:
         raise ValueError(f"Unsupported MTEF template selector {selector}")
     return slots[selector]
 
 
-def _inspect_records(data):
+def _inspect_records(data, *, oe_fonts=False):
     """Walk record boundaries in the writer's MTEF 5 dialect, consuming all data."""
     pos = 0
+    custom_styles = []
 
     def take(size):
         nonlocal pos
@@ -61,7 +62,7 @@ def _inspect_records(data):
                 return
             if parent == "embellishment" and tag != 6:
                 raise ValueError("Expected MTEF embellishment")
-            if parent == "matrix" and tag != 1:
+            if parent in ("matrix", "pile") and tag != 1:
                 raise ValueError("Expected MTEF matrix cell")
             if slots is not None and tag not in (10, 11, 12, 13, 14):
                 if slot_index >= len(slots) or tag != slots[slot_index]:
@@ -70,7 +71,14 @@ def _inspect_records(data):
             if parent in ("body", "line") and tag == 1:
                 raise ValueError("Unexpected nested MTEF LINE")
             count += 1
-            if tag == 1:
+            if tag == 8:
+                # This restricted profile defines only Euclid Math One/Two,
+                # in order, at the root before any references.
+                font, style = take(2)
+                if not oe_fonts or parent != "body" or count != len(custom_styles)+1 or style or font != 6+len(custom_styles) or font>7:
+                    raise ValueError("Invalid native font-style definition")
+                custom_styles.append(font)
+            elif tag == 1:
                 options = take(1)[0]
                 if options == 0:
                     objects(depth + 1, "line")
@@ -80,7 +88,12 @@ def _inspect_records(data):
                 options, face = take(2)
                 if options & ~7 or face == 255:
                     raise ValueError("Unsupported MTEF CHAR options or typeface")
-                take(2 + int(bool(options & 4)))
+                raw = take(2 + int(bool(options & 4)))
+                code = int.from_bytes(raw[:2], "little")
+                if code == 0xFFFD:
+                    raise ValueError("Replacement character in native equation")
+                if face < 128 and (not oe_fonts or not 1 <= 128-face <= len(custom_styles)):
+                    raise ValueError("Undefined custom font style")
                 if options & 1:
                     objects(depth + 1, "embellishment")
             elif tag == 3:
@@ -88,6 +101,11 @@ def _inspect_records(data):
                 if options or selector > 37 or variation & 128 or template_options:
                     raise ValueError("Unsupported MTEF TMPL record")
                 objects(depth + 1, "template", slots=_template_slots(selector, variation))
+            elif tag == 4:
+                options, halign, valign = take(3)
+                if not oe_fonts or options or not 0 <= halign <= 5 or not 0 <= valign <= 4:
+                    raise ValueError("Unsupported MTEF PILE")
+                objects(depth + 1, "pile")
             elif tag == 5:
                 options, valign, halign, vjust, rows, cols = take(6)
                 if options or max(valign, vjust) > 4 or halign > 5 or not (rows and cols):
@@ -128,12 +146,31 @@ def _clipboard_format():
     return 0xC000
 
 
-def pack_ole(body, *, inline=False):
+def oe_definitions(body):
+    """Explicit standard MathType fonts preserving OE style assignments.
+    Only the extra fonts indicated by native FONT_STYLE_DEF records are added.
+    Size and spacing arrays use documented defaults.
+    """
+    def enc(name): return bytes((19,)) + name.encode("ascii") + b"\0"
+    def font(code, name): return bytes((17,code)) + name + b"\0"
+    defs = (enc("WinAllBasicCodePages") + font(5,b"Times New Roman") +
+            font(3,b"Symbol") + font(5,b"Courier New") + font(4,b"MT Extra") +
+            enc("WinAllCodePages") + font(6,"宋体".encode("gbk")))
+    if body.startswith(bytes((8,6,0))):
+        defs += enc("EuclidMath1") + font(7,b"Euclid Math One")
+        if body[3:6] == bytes((8,7,0)):
+            defs += enc("EuclidMath2") + font(8,b"Euclid Math Two")
+    styles = ((1,0),(1,0),(1,2),(2,2),(2,0),(2,0),
+              (1,1),(1,0),(3,0),(1,0),(4,0),(5,0))
+    return defs + bytes((18,0,0,0,len(styles))) + b"".join(bytes(p) for p in styles)
+
+
+def pack_ole(body, *, inline=False, oe_profile=True):
     """Package compiled expression records as native MTEF inside CFB/OLE."""
     if not isinstance(body, bytes) or len(body) > MAX_BODY:
         raise ValueError("Expected at most 1 MiB of compiled MTEF records")
-    _inspect_records(body)
-    mtef = _header(inline) + DEFAULT_DEFINITIONS + FULL_LINE + body + bytes(2)
+    _inspect_records(body, oe_fonts=oe_profile)
+    mtef = _header(inline) + (oe_definitions(body) if oe_profile else DEFAULT_DEFINITIONS) + FULL_LINE + body + bytes(2)
     header = HEADER.pack(HEADER.size, 0x00020000, _clipboard_format(), len(mtef), 0, 0, 0, 0)
     streams = {
         "\x01Ole": struct.pack("<5I", 0x02000001, 0, 0, 0, 0),
@@ -222,7 +259,12 @@ def _extract(blob):
     body = mtef[pos + 3:-2]
     if len(body) > MAX_BODY:
         raise ValueError("MTEF body exceeds 1 MiB")
-    _inspect_records(body)
+    explicit = mtef[:pos]
+    _inspect_records(body, oe_fonts=b"Times New Roman\0" in explicit and b"MT Extra\0" in explicit)
+    if body.startswith(bytes((8,6,0))) and b"Euclid Math One\0" not in explicit:
+        raise ValueError("Missing Euclid Math One definition")
+    if body.startswith(bytes((8,6,0,8,7,0))) and b"Euclid Math Two\0" not in explicit:
+        raise ValueError("Missing Euclid Math Two definition")
     return native, body
 
 

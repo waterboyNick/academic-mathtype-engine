@@ -21,7 +21,7 @@ PENDING = "PENDING_DESKTOP_VALIDATION"
 CHECKS = ("preview", "open_in_mathtype", "expression", "edit", "save_to_word", "reopen")
 
 
-def verify_document(path, rows):
+def verify_document(path, rows, **profile):
     """Check that every relationship points to the expected compiled expression in order."""
     validate_docx(path, len(rows))
     with ZipFile(path) as archive:
@@ -46,7 +46,7 @@ def verify_document(path, rows):
             if mtef[option_offset] != int(row["inline"]):
                 raise ValueError(f"{row['id']}: MTEF inline flag differs from input")
             line_offset = parse_prefix(mtef)
-            expected = bytes((10, 1, 0)) + compile_latex(row["latex"]) + bytes(2)
+            expected = bytes((10, 1, 0)) + compile_latex(row["latex"], **profile) + bytes(2)
             if mtef[line_offset:] != expected:
                 raise ValueError(f"{row['id']}: embedded formula differs from its input")
 
@@ -54,7 +54,9 @@ def verify_document(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="directory for a new packet")
+    parser.add_argument("--legacy", action="store_true", help="Use the frozen 1.1.0 encoding and fonts")
     args = parser.parse_args()
+    profile = {"profile": "legacy"} if args.legacy else {}
     args.output.mkdir(exist_ok=True, parents=True)
     docx = args.output / "Independent-MathType-105.docx"
     sheet = args.output / "Windows-MathType-checklist.csv"
@@ -64,8 +66,8 @@ def main():
         parser.error("Packet files already exist. Choose a fresh output directory to preserve test results.")
     rows = [row for row in json.loads(CORPUS.read_text(encoding="utf-8"))
             if row["status"] != "reject"]
-    build_docx(rows, docx, title="Independent MathType desktop validation", per_page=4)
-    verify_document(docx, rows)
+    build_docx(rows, docx, title="Independent MathType desktop validation", per_page=4, **profile)
+    verify_document(docx, rows, **profile)
     with sheet.open("x", encoding="utf-8-sig", newline="") as out:
         writer = csv.writer(out)
         writer.writerow(("id", "label", "layout", "status", "latex", "inspect",

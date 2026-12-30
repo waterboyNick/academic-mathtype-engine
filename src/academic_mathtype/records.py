@@ -160,3 +160,83 @@ def serialize(node, style=3, comma_style=2):
                         argument(lower), argument(upper), large_symbol,
                         slot(symbol(sign, style, comma_style)), restore=True)
     raise ValueError(f"Unknown expression node {op}")
+
+
+# Verified against MathType 7 native alphabet samples (26 letters) and
+# the original Ocean Engineering manuscript (script N, W and set-minus).
+# MTCode has non-contiguous legacy values for script letters with Unicode
+# Letterlike Symbols equivalents.  The font position is the actual ASCII letter.
+SCRIPT_CODES = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
+    0xF100,0x212C,0xF102,0xF103,0x2130,0x2131,0xF106,0x210B,0x2110,
+    0xF109,0xF10A,0x2112,0x2133,0xF10D,0xF10E,0xF10F,0xF110,0x211B,
+    0xF112,0xF113,0xF114,0xF115,0xF116,0xF117,0xF118,0xF119)))
+EXTRA = {
+ 'ldots': ('…',6,0xBC), 'ell': ('ℓ',11,0x6C), 'mid': ('∣',12,None),
+ 'varnothing': ('∅',6,0xC6), 'setminus': ('∖',-1,0x82),
+ 'Longleftrightarrow': ('⇔',6,0xDB), 'Leftrightarrow': ('⇔',6,0xDB), 'subsetneq': ('⊊',-2,0xD6),
+}
+# Explicit TeX spacing represented by native MTCode space records.
+SPACE_CODES = { ' ':0xEF04, 'quad':0xEF05, 'qquad':0xEF06, ',':0xEF07 }
+EXTRA['asterisk']=('*',2,None)
+def serialize_extended(n,style=3,comma=2):
+    op,val,ch=n.operator,n.value,n.children
+    def w(v):return serialize_extended(v,style,comma)
+    def arg(v):return slot(None if v is None else w(v))
+    sub=bytes([Size.SUBSCRIPT]); large=bytes([Size.SYMBOL])
+    if op=='list':
+        out=[];i=0
+        while i<len(ch):
+            x=ch[i]
+            if (i+1<len(ch) and x.operator=='letter' and x.value.isascii() and x.value.isalpha()
+                and ch[i+1].operator=='letter' and ch[i+1].value=='′'):
+                out.append(character(x.value,style,accent=5));i+=2;continue
+            out.append(w(x));i+=1
+        return b''.join(out)
+    if op=='scriptglyph':return character(chr(SCRIPT_CODES[val]),-1,ord(val))
+    if op=='letterbold':return character(val,7)
+    if op=='space':return character(chr(SPACE_CODES[val]),24)
+    if op=='extra':
+        c,f,g=EXTRA[val];return character(c,f,g)
+    if op=='cjktext':return b''.join(character(c,12) for c in val)
+    if op=='letter':
+        if style==7 and val.isascii() and val.isdigit():return character(val,7)
+        return symbol(val,style,comma)
+    if op=='style':return serialize_extended(ch[0],STYLES[val],comma)
+    if op=='function':return b''.join(character(c,2) for c in val)
+    if op=='fraction':return template(11,0,*map(arg,ch))
+    if op=='sqrt':return template(10,0,arg(ch[0]),sub,slot(None),restore=True)
+    if op=='scripts':
+        base,low,up=ch;both=low is not None and up is not None
+        sel=29 if both else 27 if up is None else 28
+        slots=([slot(None)] if both else [])+[arg(low),arg(up)]
+        return w(base)+template(sel,0,sub,*slots,restore=True)
+    if op=='fence':
+        left,inner,right=ch;variation=int(bool(left))+2*int(bool(right))
+        return template(FENCES[val],variation,arg(inner),*[character(mark,22) for mark in (left,right) if mark])
+    if op=='matrix' and val=='binom':
+        return bytes([4,0,2,1])+b''.join(slot(w(row[0])) for row in ch)+b'\x00'
+    if op=='matrix':
+        rows,cols=len(ch),len(ch[0]);halign=4 if val=='aligned' else 2 if val=='binom' else 1
+        hdr=bytes([5,0,1,halign,1,rows,cols])+bytes((rows+4)//4+(cols+4)//4)
+        return hdr+b''.join(slot(serialize_extended(cell,style,3 if val=='cases' else comma) or None) for row in ch for cell in row)+bytes(1)
+    if op=='accent':
+        inner=ch[0]
+        while inner.operator=='list' and len(inner.children)==1:inner=inner.children[0]
+        if val in ('underline','widehat',*ACCENT_IDS) and inner.operator=='letter' and inner.value.isascii() and inner.value.isalpha():
+            return character(inner.value,style,accent=29 if val=='underline' else 9 if val=='widehat' else ACCENT_IDS[val])
+        content=arg(ch[0])
+        if val in ('widehat','hat'):return template(33,0,content,character('\u0302',22))
+        if val in ('overline','bar'):return template(13,0,content)
+        if val in ('vec','overrightarrow'):return template(31,2,content,character('\u20d7',22))
+        raise UnsupportedFormula('Unsupported extended accent target '+val)
+    if op=='limit':
+        return template(22,0x50,slot(None),sub,arg(ch[0]),slot(None),large,slot(w(Expr('function',val))),restore=True)
+    if op=='operator':
+        low,up,operand=ch
+        sel,variation,c={'int':(15,1,'∫'),'sum':(16,64,'∑'),'prod':(17,64,'∏'),'bigcup':(19,64,'∪'),'bigcap':(20,64,'∩')}[val]
+        if up is not None:variation|=0x30
+        elif low is not None:variation|=0x10
+        sign=character(c,11,0x55 if val=='bigcup' else 0x49) if val in ('bigcup','bigcap') else symbol(c,style,comma)
+        return template(sel,variation,arg(operand),sub,arg(low),arg(up),large,(sign if val in ("bigcup","bigcap") else slot(sign)),restore=True)
+    raise UnsupportedFormula('Unsupported compatibility AST '+op)
+

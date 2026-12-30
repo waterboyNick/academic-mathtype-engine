@@ -6,12 +6,14 @@ Generate a Word equation collection from LaTeX on Linux, macOS or Windows. Each 
 
 **1.1.0.** Extends the frozen 1.0.0 grammar with explicit prime superscripts, hyperbolic functions, `\varepsilon`, escaped `\%`, and fixes the standalone `\parallel` glyph in the native editor. See [1.1.0 acceptance and scope](docs/V110_NOTATION.md). The install command applies after the protected PyPI workflow succeeds.
 
+**1.1.1rc1 (latest GitHub source).** Default native MathType 7 fonts, script capitals, explicit spacing and extended mathematical notation are integrated into the existing API. See [native notation and validation scope](docs/V111_NATIVE.md). Desktop acceptance of newly generated objects and PyPI publication are pending.
+
 ## Install and generate
 
-Use Python 3.10 or newer. Install from PyPI in your virtual environment.
+Use Python 3.10 or newer in a virtual environment. Install the latest integrated source candidate directly from GitHub:
 
 ```sh
-python -m pip install academic-mathtype-engine==1.1.0
+python -m pip install --upgrade "git+https://github.com/waterboyNick/academic-mathtype-engine.git@main"
 academic-mathtype doctor
 ```
 
@@ -47,7 +49,9 @@ The CLI accepts a UTF-8 JSON array with these same fields. Escape each LaTeX bac
 
 The grammar covers Latin and selected Greek symbols, functions, scripts, fractions, square roots, accents, vector and font styles, fences, six matrix/cases environments, integrals, sums, products and lower limits. Use paired braces for compound operands, e.g. `\sum_{i=1}^{n}{a_i-b_i}`. Indexed roots, arbitrary macros and arbitrary TeX environments are outside this dialect. Limits include 700 tokens per expression, 12 × 12 per matrix and a bounded native body of 1 MiB.
 
-Install TeX providing `latex`, `amsmath`, `amssymb` and `dvipng` for the full preview set. With these commands missing, Matplotlib mathtext can render simpler previews. An unavailable preview or unsupported expression aborts the build. Read the diagnostic for the equation ID. Run `doctor` to check the native round trip and whether the TeX commands are discoverable on PATH.
+Full preview support requires LaTeX with amsmath/amssymb and dvipng, or XeLaTeX and Poppler (pdftoppm). Literal CJK text additionally requires a local CJK serif font such as SimSun or Noto Serif CJK SC. Without these tools, Mathtext handles the simpler formulas; unsupported previews fail closed. Run `doctor` to check native round-trip and available preview tools.
+
+The stable historical PyPI version is 1.1.0. The candidate retains the original Python entry points; only historical byte-for-byte reproduction requires `profile="legacy"` for compilation/build and `oe_profile=False` for packing (CLI `--legacy`). Exact unsupported variants are rejected unless `allow_equivalent=True` (CLI `--allow-equivalent`) is explicitly requested.
 
 ## Verification and contribution
 
